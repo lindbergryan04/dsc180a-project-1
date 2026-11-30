@@ -35,6 +35,8 @@
 \newcommand{\Qi}{$Q_i$}
 \newcommand{\Qe}{$Q_e$}
 \newcommand{\Ge}{$\Gamma_e$}
+% Values regenerated from committed Task 6 diagnostic tables.
+\input{final_figures/support_error_values.tex}
 
 \title{Fast Neural Network Surrogates for Fusion Reactor Turbulence Simulations:\\Accuracy, Error Bars, and Transfer Between DIII-D Plasmas}
 \author{Ryan Lindberg \\
@@ -402,6 +404,20 @@ count \texttt{NBASIS}; the training data use 12/12. To estimate how many more ru
 halve the error, we fitted $\text{RMSE} \propto n^{-b}$ to the learning curves over all
 sizes and over 4,000--16,586 runs.
 
+\paragraph{Separate support diagnostic.} Joseph trained a joint ensemble on the same
+cleaned shot-128913 pool, extending the design in Appendix~\ref{app:depth}. Its three
+networks each had three 128-unit GELU layers, selected by validation error. This analysis used
+\SupportTrainCases{} training and \SupportValidationCases{} validation cases, with a
+separate 10\% interval-calibration partition and 15\% test partition. Heat targets used
+$\log(1+Q)$ and particle flux used an inverse-hyperbolic-sine transform. To measure local
+support, we took Euclidean distance to the fifth nearest training case in the six model
+inputs, with collision frequency logged and all inputs standardized on training rows.
+A case was flagged as sparse if its distance exceeded the 90th percentile of training
+fifth-neighbor distances, excluding each training case itself. Separately, an absolute
+prediction error was called large if it exceeded that flux's 90th-percentile validation
+error. These cutoffs provide a descriptive diagnostic of a frozen model, rather than a
+validated rule for acquiring new simulations.
+
 \subsection{Second discharge (Stage 7)}
 \label{sec:meth-transfer}
 
@@ -641,6 +657,41 @@ meaning.
   \label{tab:resolution}
 \end{table}
 
+\subsection{Sparse coverage and large prediction errors (Stage 6)}
+\label{sec:res-support}
+
+The separate joint ensemble shows why a coverage flag and a measured error should be
+examined together (Figure~\ref{fig:support-error}). Of \SupportEvalCases{} varied cases at
+intermediate radii, the distance rule flagged \SupportSparseCases{} as sparse. Those cases
+had higher mean absolute error, normalized by training flux standard deviation, for every
+flux. However, the flag identified only \SupportCaughtQi\%, \SupportCaughtQe\%, and
+\SupportCaughtGe\% of the large-error cases for $Q_i$, $Q_e$, and $\Gamma_e$. The remaining
+\SupportMissedQi{} of \SupportLargeQi{}, \SupportMissedQe{} of \SupportLargeQe{}, and
+\SupportMissedGe{} of \SupportLargeGe{} large errors occurred below the sparsity cutoff.
+Conversely, \SupportSparseLowQi{}, \SupportSparseLowQe{}, and \SupportSparseLowGe{} of the
+\SupportSparseCases{} sparse cases did not exceed the corresponding large-error cutoff.
+Distance was informative about average error but did not identify most individual failures.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{final_figures/fig_support_error.pdf}
+  \caption{Training support and observed error for Joseph's frozen three-network joint
+    ensemble on \SupportEvalCases{} intermediate-radius cases. Each point is one case;
+    gray points are below the sparsity cutoff and blue points exceed it. The vertical
+    dashed line is the training-derived distance cutoff; the horizontal dotted line is
+    the per-flux validation-derived large-error cutoff. Errors are divided by each flux's
+    training standard deviation. The upper-left region contains large errors that the
+    distance rule does not flag; the lower-right contains sparse cases without large
+    errors.}
+  \label{fig:support-error}
+\end{figure}
+
+This distance measures proximity in the six modeled inputs, not completeness of the
+physics representation. In particular, nearby inputs can still omit geometry information
+needed between radii. A low distance therefore cannot certify accuracy, and a high distance
+alone does not establish that a prediction is poor. The observed errors use held-out TGLF
+answers; they are unavailable at a genuinely unlabeled point.
+
 \subsection{Transfer to a second discharge (Stage 7)}
 \label{sec:res-transfer}
 
@@ -756,6 +807,14 @@ had been seen in earlier exploration, so the sealed 240 intermediate-radius case
 cleanest held-out test in this report. The CGYRO check uses 43 idealized cases near one
 reference plasma, a fixed averaging window, and no estimate of CGYRO's convergence beyond
 the block-mean spread.
+
+\paragraph{Implications for data acquisition.} The distinction in
+Section~\ref{sec:res-support} informs the Quarter 2 contingency of training directly on
+CGYRO and selectively supplementing sparse regions with TGLF cases. That study should
+measure support relative to CGYRO training cases and prediction error on CGYRO validation
+cases, then test small, separately weighted TGLF additions and reevaluate after each batch.
+Our Quarter 1 diagnostic uses TGLF labels: it motivates evaluating coverage and error
+separately, but does not establish that TGLF supplementation improves CGYRO accuracy.
 
 \paragraph{Next steps.} The CGYRO check shows where the larger error now lies. For these 43
 cases, the surrogate's error against TGLF is a fraction of TGLF's error against nonlinear
@@ -954,7 +1013,10 @@ The repository's \texttt{README.md} lists the commands for each member's work an
 \texttt{DATA.md} explains where to place the course datasets, which are not
 redistributed. Ryan's Tasks 4--7 live in \texttt{notebooks/ryan/task4} to
 \texttt{task7}; each folder has a README, the scripts, the result tables this report cites,
-and a short notebook that displays them. The CGYRO check is in
+and a short notebook that displays them. Joseph's support diagnostic is generated by
+\texttt{notebooks/jscalderon/task6/analyze\_support.py} from the frozen Task 6 model and
+forecasts. Its committed case table and summary regenerate Figure~\ref{fig:support-error}
+without retraining. The CGYRO check is in
 \texttt{notebooks/ryan/cgyro\_check}. Trained models (about 800\,MB) are not committed, so
 reproducing a model result means retraining: several CPU hours for Stages 5 and 6. Every
 figure in Section~\ref{sec:results} is drawn by \texttt{quarter\_1\_report/make\_figures.py} from the

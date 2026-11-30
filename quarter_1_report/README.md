@@ -64,3 +64,7 @@ names and the mentor-approved scope, and review all claims as a group. Code
 reproducibility still needs separate work on the shared dependencies, helpers,
 and model artifacts. A compiled report does not establish that the code can
 be reproduced from this repository.
+
+## Coverage versus prediction error
+
+The final report includes Joseph's Task 6 support diagnostic, drawn from the committed `notebooks/jscalderon/task6/results/support_error_*.csv` tables. `make_figures.py` regenerates its figure and LaTeX metric values from those tables. To rebuild the diagnostic tables themselves, first reproduce Joey's Task 6 and run `python notebooks/jscalderon/task6/analyze_support.py`. This uses frozen model outputs and does not retrain a model.
