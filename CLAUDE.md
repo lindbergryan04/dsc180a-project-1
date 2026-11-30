@@ -15,6 +15,46 @@ electron particle flux `Gamma_e`.
 `README.md` covers layout and how to reproduce each person's results.
 `DATA.md` covers datasets and paths. Read those before you guess.
 
+## Quarter 2 proposal (due Fri Dec 4, Gradescope)
+Full requirements: `quarter_2_proposal/Q2_PROPOSAL_SPEC.md`. Three parts,
+5% of the DSC 180A grade each:
+
+| Part | Who submits | Format | Graded by |
+| --- | --- | --- | --- |
+| Written proposal | Group | PDF from the course LaTeX template (Overleaf) | Mentor |
+| Schedule | Group | Separate PDF, any format | Mentor |
+| Elevator pitch | Each student | Dry run at TA check-in, then YouTube link | TA |
+
+**Written proposal checklist** (broad to narrow, like a paper introduction):
+1. Context for a general audience: why the problem matters and deserves
+   10 weeks. Readable by family, methodology staff, hiring managers.
+2. Problem statement for a domain expert: narrow, precise, ideally
+   mathematical. Covers prior work on this exact problem, where it fell
+   short, and the gap this project fills. Names specific methods.
+3. Primary output: report/paper, website, or application (the other is
+   still required). Say how analyses will be communicated, or how generated
+   data will be analyzed.
+4. Feasibility: for any data not used in Q1, show the group can get it, it
+   holds the needed information, it has enough quantity and quality, and
+   compute is available. Best shown by obtaining the data and running a
+   preliminary analysis now.
+5. Enough detail for the mentor to judge whether the goals are realistic in
+   the time available. Nothing in it should surprise the mentor.
+
+**Schedule checklist:** 6 to 7 weeks of the 10-week quarter; a grid of
+members by weeks, each cell one person's deliverable for that week; a broad
+split of responsibilities; about 11 hours per person per week. Tasks must be
+specific enough that no task repeats across weeks ("EDA" alone fails).
+
+**General rubric** (written proposal and schedule):
+
+| Grade | Criteria |
+| --- | --- |
+| A (4.0) | Accomplishes the task accurately, completely, and clearly. Written component is concise, at the appropriate level, and correct. |
+| B (3.0) | Accomplishes the task well but lacks some completeness or clarity. Written component is logical and generally correct but lacks clarity or accuracy. |
+| C (2.0) | Task somewhat accomplished; lacks significantly in completeness and clarity. Written component lacks substantial clarity or correctness. |
+| F (0.0) | Task largely unaccomplished. Written component lacks the information needed to understand the work. |
+
 ## Layout and ownership
 - `notebooks/<name>/taskN/` holds each member's work: `ryan`, `sbhatnagar`
   (Sweekrit), `jscalderon` (Joey), and `aryan`. **Edit only the folder of the
