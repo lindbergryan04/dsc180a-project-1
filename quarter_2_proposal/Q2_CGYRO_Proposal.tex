@@ -11,7 +11,7 @@
 \usepackage{placeins}
 \setlength{\emergencystretch}{1em}
 \hypersetup{
- pdftitle={Training a neural network surrogate for nonlinear CGYRO nuclear fusion simulations via existing quasilinear TGLF simulations},
+ pdftitle={Correcting quasilinear TGLF predictions toward nonlinear CGYRO simulations of fusion plasma turbulence},
  pdfauthor={Sweekrit Bhatnagar, Ryan Lindberg, Joseph Calderon, Aryan Nath, Emily Belli, Jeff Candy, Igor Sfiligoi},
  pdfsubject={UC San Diego DSC 180 Quarter 2 research proposal}
 }
@@ -32,8 +32,8 @@
 %%%% Title and Authors
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\title{Training a neural network surrogate for nonlinear CGYRO\\
-      nuclear fusion simulations via existing quasilinear TGLF simulations}
+\title{Correcting quasilinear TGLF predictions toward nonlinear\\
+      CGYRO simulations of fusion plasma turbulence}
 
 \author{Sweekrit Bhatnagar$^{1}$ \And
   Ryan Lindberg$^{1}$ \And
@@ -62,10 +62,6 @@ Physicists predict this turbulent transport in two ways. Detailed simulations fo
 
 \textbf{Impact.} If the correction works, planning and design codes get predictions closer to the detailed simulations for the cost of one reduced-model call. If it does not, the project measures how many detailed simulations such a correction would need, which tells groups how much computing time a new simulation campaign would require.
 
-\section{Objective}
-
-Use broad TGLF data and sparse nonlinear CGYRO references to train a neural network (NN) correction to TGLF for heat and particle transport, and test whether it moves predictions closer to CGYRO across plasma regimes.
-
 \section{Background: gyrokinetic simulation and quasilinear models}
 \label{sec:background}
 
@@ -86,7 +82,7 @@ Turbulence driven by temperature and density gradients dominates heat and partic
       \item \textbf{Flux:} the predicted flux is the sum over $k_y$ of weight times amplitude.
 \end{enumerate}
 
-A TGLF call takes seconds to minutes, and NN surrogates of TGLF are faster still \citep{meneghini2017}.
+A TGLF call takes seconds to minutes, and neural network (NN) surrogates of TGLF are faster still \citep{meneghini2017}.
 
 \textbf{Where TGLF and CGYRO disagree.} TGLF's linear step tracks linear gyrokinetics reasonably well. Most of the gap to nonlinear CGYRO comes from the saturation rule, which must compress nonlinear physics, such as zonal-flow regulation near instability thresholds and coupling between ion- and electron-scale turbulence, into a formula. Successive rules, most recently SAT3 \citep{dudding2022}, have narrowed the gap but not closed it. The intermediate TGLF quantities ($\gamma$, $\omega$, quasilinear weights, and per-$k_y$ fluxes) show which instabilities drive transport, so they are useful inputs for learning where TGLF departs from CGYRO.
 
@@ -103,7 +99,7 @@ These studies reproduce TGLF or replace one of its components. To our knowledge,
 
 \section{Proposed work and research questions}
 
-We test whether about 300 nonlinear CGYRO cases can support a correction to TGLF that transfers across plasma regimes. Speed is not the goal: TGLF runs for every prediction, and the aim is to get as close to CGYRO as TGLF information allows. The work has three parts:
+We use broad TGLF data and sparse nonlinear CGYRO references to train an NN correction to TGLF for heat and particle transport, and test whether about 300 nonlinear CGYRO cases can support a correction that transfers across plasma regimes. Speed is not the goal: TGLF runs for every prediction, and the aim is to get as close to CGYRO as TGLF information allows. The work has three parts:
 \begin{enumerate}
       \item \textbf{Pretrained surrogate:} an NN trained on a large TGLF dataset to predict the 5th, 50th, and 95th percentiles of each flux.
       \item \textbf{TGLF-informed correction:} an NN trained on matched TGLF and CGYRO cases to predict the CGYRO--TGLF difference from TGLF fluxes, TGLF spectral features, and the surrogate's representation.
@@ -348,7 +344,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 
 \textbf{Incremental supplementation.} Add TGLF cases in small batches selected near candidate regions, retaining CGYRO supervision throughout. Train with separately averaged CGYRO and TGLF losses, $\mathcal L=\overline{\mathcal L}_{\mathrm{CGYRO}}+\lambda\overline{\mathcal L}_{\mathrm{TGLF}}$, and tune both batch size and the TGLF weight $\lambda$ on CGYRO validation results. This prevents the much larger TGLF pool from determining its influence through sample count alone. After each batch, reevaluate every flux globally and in the targeted regions; reject additions that degrade the retained validation solution and stop when further additions no longer help. Compare targeted additions with CGYRO-only training and equal-size random TGLF additions to determine whether selecting sparse regions adds value. Final evaluation compares the selected models with TGLF on the untouched CGYRO test groups.
 
-\section{Challenges, quarter plan, and outcome}
+\section{Challenges and quarter plan}
 
 \textbf{Challenges.} We expect two main challenges:
 \begin{enumerate}
@@ -368,15 +364,19 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
             \midrule
             Winter break & Prepare the TGLF and CGYRO data, and build the initial model and functions: the TGLF surrogate, a basic neural correction, and a final prediction using the additive scale. \\[3pt]
             Weeks 1--2 & Validate the workflow, collect initial grouped CGYRO validation results, and run Stage~1 design selection. Conduct the preliminary review at the end of Week~2. \\[3pt]
-            Weeks 3--4 & Resolve the remaining correction comparisons using validation data and repeated seeds. Determine the final direction by the middle of Week~4; if switching, begin the CGYRO-only ensemble and coverage audit. \\[3pt]
-            Weeks 4--5 & Pursue the selected direction: correction ablations, or small-batch TGLF supplementation with validation after each addition. Freeze model choices before opening the CGYRO test set. \\[3pt]
+            Week 3 & Resolve the remaining correction comparisons using validation data and repeated seeds. \\[3pt]
+            Week 4 & Determine the final direction by mid-week. If continuing, start the correction ablations; if switching, begin the CGYRO-only ensemble and coverage audit. \\[3pt]
+            Week 5 & Pursue the selected direction: correction ablations, or small-batch TGLF supplementation with validation after each addition. Freeze model choices before opening the CGYRO test set. \\[3pt]
             Weeks 6--7 & Analyze results: collect the results of all runs, compute correlations, and draw conclusions. \\[3pt]
             Weeks 8--10 & Reserved for writing a paper draft and cleaning up the code so it is reproducible. \\
             \bottomrule
       \end{tabular}
 \end{table}
 
-\textbf{Primary output.} A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; and how much each TGLF input adds. If the available CGYRO cases do not establish an improvement from correction, the report states that result and distinguishes clear failure from insufficient evidence. If we pursue the contingency, it also reports whether targeted, weighted TGLF supplementation improves the direct CGYRO ensemble relative to CGYRO-only training, random supplementation, and uncorrected TGLF.
+\section{Primary output}
+\label{sec:output}
+
+A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; and how much each TGLF input adds. If the available CGYRO cases do not establish an improvement from correction, the report states that result and distinguishes clear failure from insufficient evidence. If we pursue the contingency, it also reports whether targeted, weighted TGLF supplementation improves the direct CGYRO ensemble relative to CGYRO-only training, random supplementation, and uncorrected TGLF.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%% Reference / Bibliography
