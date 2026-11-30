@@ -1,0 +1,4 @@
+target,RMSE_difference_ensemble_minus_baseline,ci95_lower,ci95_upper,bootstrap_unit,draws
+Q_i,-9.977212150882815,-11.199086618676176,-8.813717954305444,"case, conditional on supplied radii",2000
+Q_e,-19.204673635893982,-24.056119816637153,-16.718047760581346,"case, conditional on supplied radii",2000
+Gamma_e,-1.006463218568134,-1.1651412071130145,-0.8804948803896073,"case, conditional on supplied radii",2000

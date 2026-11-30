@@ -1,0 +1,14 @@
+case_id,source,RMIN_LOC,reason
+team_b_late:Ketan:c0001,team_b_late,0.2,kept
+team_b_late:Ketan:c0002,team_b_late,0.25,kept
+team_b_late:Ketan:c0003,team_b_late,0.3,kept
+team_b_late:Ketan:c0004,team_b_late,0.35,kept
+team_b_late:Ketan:c0005,team_b_late,0.4,kept
+team_b_late:Ketan:c0006,team_b_late,0.45,kept
+team_b_late:Ketan:c0007,team_b_late,0.5,kept
+team_b_late:Ketan:c0008,team_b_late,0.55,kept
+team_b_late:Ketan:c0009,team_b_late,0.6,kept
+team_b_late:Ketan:c0010,team_b_late,0.65,kept
+team_b_late:Ketan:c0011,team_b_late,0.7,kept
+team_b_late:Ketan:c0012,team_b_late,0.75,kept
+team_b_late:Ketan:c0013,team_b_late,0.8,kept

@@ -1,0 +1,20 @@
+[
+  {
+    "target": "Q_i",
+    "validation_power_slope": -0.5419968853594611,
+    "training_multiplier_to_halve_error": 3.5926018380727798,
+    "caution": "Rough extrapolation of last three validation sizes; no guaranteed power law or achievable error floor."
+  },
+  {
+    "target": "Q_e",
+    "validation_power_slope": -0.3464391602316915,
+    "training_multiplier_to_halve_error": 7.394792729312403,
+    "caution": "Rough extrapolation of last three validation sizes; no guaranteed power law or achievable error floor."
+  },
+  {
+    "target": "Gamma_e",
+    "validation_power_slope": -0.3959057536078829,
+    "training_multiplier_to_halve_error": 5.759141097656668,
+    "caution": "Rough extrapolation of last three validation sizes; no guaranteed power law or achievable error floor."
+  }
+]

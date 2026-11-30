@@ -191,6 +191,13 @@ python "$t4/plot_d3d.py"
 The Task 2 run overwrites its saved results. To check the existing results
 without rerunning, run `python "$joey/task2/support/check_results.py"`.
 
+Tasks 5–7 now have executed notebooks under `notebooks/jscalderon/task5/`,
+`task6/`, and `task7/`. They reuse Joey's three-network design, add separate
+interval calibration, and preserve Task 5 split membership in the larger release.
+See [Joey's Task 5 README](notebooks/jscalderon/task5/README.md) for data sources,
+commands, dependencies, and the distinction between reused team simulations and
+new model fits. No new TGLF runs are needed to reproduce these saved analyses.
+
 ### Aryan (`notebooks/aryan/`)
 
 Each task folder holds one notebook. Tasks 1 to 3 show figures and tables inline;

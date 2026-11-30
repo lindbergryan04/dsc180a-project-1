@@ -1,0 +1,30 @@
+{
+  "selected_widths": {
+    "250": 64,
+    "1000": 32,
+    "4000": 128,
+    "14215": 128
+  },
+  "base_config": {
+    "widths": [
+      64,
+      64,
+      64
+    ],
+    "mode": "asinh",
+    "epochs": 350,
+    "patience": 45,
+    "batch": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "selection_split": "validation",
+  "test_used_for_selection": false,
+  "draws": 3,
+  "members_per_ensemble": 3
+}

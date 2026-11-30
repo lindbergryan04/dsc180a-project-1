@@ -1,0 +1,74 @@
+{
+  "sources": {
+    "team_a": {
+      "path": "notebooks/ryan/task4/d3d_team_database.csv",
+      "sha256": "1439a46a93c35b0dfe59de504b7a04a50dcf01b32562e99d984856f8e4c13653"
+    },
+    "old_b": {
+      "path": "notebooks/sbhatnagar/task5/data/team_b_d3d_database.csv",
+      "sha256": "32be24624677181e7d41c92ee6cc9e85454a58180d09465183f81bf4118e7864"
+    },
+    "team_b": {
+      "path": "data/Task6_DIIID_Surrogate/team_b_d3d_database.csv",
+      "sha256": "7fdca421d6a6a7103299f9d68e436f87bebed79790cc17891b7108a66ccfdd52"
+    },
+    "profile_test": {
+      "path": "data/Task5_DIIID_Surrogate/d3d_profile_test.tar.gz",
+      "sha256": "a8d0e48edbdde5a2eb8689d2296d6611d5d8c123719d1897024066e7459fa654"
+    },
+    "profile_second": {
+      "path": "data/Task7_Second_Discharge/d3d_profile_193870.tar.gz",
+      "sha256": "a3da767e55bbee8050454999251dea53f44f6ac824a6cc0fbe00f5e0c5600122"
+    }
+  },
+  "cohort_sizes": {
+    "task5": 7331,
+    "task6": 23694,
+    "varied_test": 1186,
+    "wide": 4674,
+    "wide_qs": 6869,
+    "second_varied": 517,
+    "second_profile": 13,
+    "nominal": 25,
+    "intermediate_profile": 12
+  },
+  "task5_quality": {
+    "kept": 7331,
+    "negative_heat": 53
+  },
+  "task6_quality": {
+    "kept": 23694,
+    "duplicate_inputs": 3475,
+    "negative_heat": 215
+  },
+  "split_counts": {
+    "task5": {
+      "train": 4398,
+      "test": 1101,
+      "validation": 1099,
+      "calibration": 733
+    },
+    "task6": {
+      "train": 14215,
+      "test": 3557,
+      "validation": 3553,
+      "calibration": 2369
+    },
+    "wide": {
+      "train": 2804,
+      "test": 702,
+      "validation": 701,
+      "calibration": 467
+    },
+    "wide_qs": {
+      "train": 4121,
+      "test": 1031,
+      "validation": 1030,
+      "calibration": 687
+    }
+  },
+  "zero_heat_cases": 0,
+  "negative_particle_cases_retained": 5843,
+  "varied_test_source": "Existing Team B TGLF simulations at 12 intermediate radii; no new TGLF calls by this workflow.",
+  "context": "Joey Task 4 seed 3 verified against team table; independent Tasks 5--7 splits, not Ryan model results."
+}

@@ -1,0 +1,37 @@
+{
+  "python": "3.12.11 | packaged by conda-forge | (main, Jun  4 2025, 14:38:53) [Clang 18.1.8 ]",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.14.1",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0"
+  },
+  "code_sha256": {
+    "data_pipeline.py": "5c17b98e8dc45209eed98b55746f48e19931f51795eece6746c546dcf78c4f0c",
+    "test_workflow.py": "a82e041539fc811bf52e5ab9cb01800e8e5777834bd4b0babad859dfb4096c6d",
+    "ensemble.py": "48e019c0beffd7576865260da2d98a5e6d2aedb430ca345a8f5263bd5d54a136",
+    "run_tasks.py": "c43b2428c94fdf71ecfe1b59e57799520ee4889d174ac0708217b4ea23274315",
+    "build_notebooks.py": "01f553b2385e0bec70ba17465647469aedad379e8eb22561915c4df1e12c3f4c",
+    "reporting.py": "070c83783e6527d6fe0c2038932e54e097bac4d1eac9bb2ca1c657f6cad45e28"
+  },
+  "purpose": "Independent Joey Task 5--7 fits; notebooks executed in fresh kernels; sources/cohorts in data_manifest.json.",
+  "model_fits": {
+    "task5_pilots": 3,
+    "task5_final_members": 3,
+    "task6_ensembles": 36,
+    "task6_members_per_ensemble": 3,
+    "task7_new_ensembles": 3,
+    "task7_members_per_ensemble": 3
+  },
+  "verification_note": "Forecasts are exported as float64 to preserve the exact float32 network outputs; all saved metrics are independently recomputed from those exports.",
+  "notebook_sha256": {
+    "task5/01_d3d_surrogate_with_intervals.ipynb": "f20f182447714efeda10891562f24d56c064da59ed91d165cadd7c7aa3ccbd9f",
+    "task6/01_learning_curves_and_data_coverage.ipynb": "7af0d29a669722e4e87e68764183a53f68dfda14ce1b8a18f7ac3ed2dd9623e6",
+    "task7/01_second_discharge_transfer.ipynb": "447d4092cac5a5b5c7818da4720484e9e10ae3dce9a734a19028774d06ca4507"
+  }
+}

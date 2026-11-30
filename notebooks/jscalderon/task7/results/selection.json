@@ -1,0 +1,71 @@
+{
+  "config": {
+    "widths": [
+      128,
+      128,
+      128
+    ],
+    "mode": "asinh",
+    "epochs": 350,
+    "patience": 45,
+    "batch": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "experiments": [
+    {
+      "model": "wider_6_features",
+      "n_train": 17019,
+      "n_validation": 4254,
+      "n_calibration": 2836,
+      "features": [
+        "RLTS_1",
+        "RLTS_2",
+        "RLNS_1",
+        "TAUS_2",
+        "XNUE",
+        "RMIN_LOC"
+      ],
+      "validation_nRMSE": 0.13530130659021722
+    },
+    {
+      "model": "wider_qs_6_features",
+      "n_train": 21140,
+      "n_validation": 5284,
+      "n_calibration": 3523,
+      "features": [
+        "RLTS_1",
+        "RLTS_2",
+        "RLNS_1",
+        "TAUS_2",
+        "XNUE",
+        "RMIN_LOC"
+      ],
+      "validation_nRMSE": 0.2840686200245741
+    },
+    {
+      "model": "wider_qs_8_features",
+      "n_train": 21140,
+      "n_validation": 5284,
+      "n_calibration": 3523,
+      "features": [
+        "RLTS_1",
+        "RLTS_2",
+        "RLNS_1",
+        "TAUS_2",
+        "XNUE",
+        "RMIN_LOC",
+        "Q_LOC",
+        "SHEAR"
+      ],
+      "validation_nRMSE": 0.18761637532521233
+    }
+  ],
+  "second_discharge_used_for_training_or_selection": false,
+  "note": "Same architecture and seeds across widening/feature controls; no tuning on second discharge."
+}

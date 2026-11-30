@@ -1,0 +1,5 @@
+{
+  "run": "n14215_draw0_w128",
+  "width": 128,
+  "selection": "width averaged across validation draws; draw 0 fixed in advance"
+}
