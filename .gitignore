@@ -100,5 +100,8 @@ notebooks/**/original_data/
 # ---------------------------------------------------------------------------
 quarter_2_proposal/figures/*_review.json
 
+# Local review notes for the Q2 proposal (not shared)
+quarter_2_proposal/PROPOSAL_EDITS.md
+
 # graphify knowledge graph (local)
 graphify-out/
