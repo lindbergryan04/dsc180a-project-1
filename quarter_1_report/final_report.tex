@@ -1,25 +1,18 @@
 % !TEX TS-program = xelatex
 % !BIB TS-program = bibtex
 \documentclass[12pt,letterpaper]{article}
-\usepackage{fontspec}
+% Same fontspec options as the course style, loaded early for the font check below.
+\usepackage[no-math]{fontspec}
 % Preserve the course style when its optional code font is unavailable.
 \IfFontExistsTF{Fira Code}{}{%
   \defaultfontfeatures[Fira Code]{UprightFont=lmmono10-regular.otf}}
-\usepackage{caption}
-\captionsetup{font={footnotesize,it}, labelfont={bf,up}, labelsep=period,
-  justification=justified, singlelinecheck=false, skip=6pt}
-\usepackage{style/dsc180reportstyle}
-\floatstyle{plain}
-\restylefloat{table}
+\usepackage{style/dsc180reportstyle} % import dsc180reportstyle.sty
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
-\definecolor{LinkBlue}{rgb}{0.0,0.25,0.65}
 % Figure palette (quarter_1_report/make_figures.py): blue subject, gray reference, warm-gray band.
 \definecolor{FigBlue}{HTML}{2A78D6}
 \definecolor{FigBand}{HTML}{F0EFEC}
 \definecolor{FigAxis}{HTML}{C3C2B7}
-\hypersetup{colorlinks=true, linkcolor=LinkBlue, citecolor=LinkBlue,
-  urlcolor=LinkBlue}
 \setlength{\textfloatsep}{16pt plus 2pt minus 4pt}
 \setlength{\floatsep}{12pt plus 2pt minus 2pt}
 \setlength{\intextsep}{14pt plus 2pt minus 4pt}
@@ -38,15 +31,20 @@
 \widowpenalty=10000
 \emergencystretch=1.5em
 \clubpenalty=10000
+\brokenpenalty=10000 % no page break after a hyphenated line
 \newcommand{\Qi}{$Q_i$}
 \newcommand{\Qe}{$Q_e$}
 \newcommand{\Ge}{$\Gamma_e$}
 
 \title{Fast Neural Network Surrogates for Fusion Reactor Turbulence Simulations:\\Accuracy, Error Bars, and Transfer Between DIII-D Plasmas}
-\author{Ryan Lindberg \And
-  Sweekrit Bhatnagar \And
-  Joseph Calderon \And
-  Aryan Nath \AND
+\author{Ryan Lindberg \\
+  {\tt rylindberg@ucsd.edu} \\\And
+  Sweekrit Bhatnagar \\
+  {\tt sbhatnagar@ucsd.edu} \\\And
+  Joseph Calderon \\
+  {\tt jscalderon@ucsd.edu} \\\And
+  Aryan Nath \\
+  {\tt asnath@ucsd.edu} \\\AND
   {\normalfont Mentors: Emily Belli, Jeff Candy, and Igor Sfiligoi}}
 
 \begin{document}
@@ -75,6 +73,11 @@
 \begin{center}
   Code: \url{https://github.com/lindbergryan04/dsc180a-project-1}
 \end{center}
+
+% The contents do not fit under this abstract, so they get their own page.
+\clearpage
+\maketoc
+\clearpage
 
 \section{Introduction}
 \label{sec:intro}
@@ -107,7 +110,7 @@ trusted, and whether a surrogate built for one discharge carries over to another
 answered it in seven stages (Figure~\ref{fig:pipeline}). Each stage asks the question the
 previous one raised.
 
-\begin{figure}[tbp]
+\begin{figure}[htb]
   \centering
   \begin{tikzpicture}[
       stage/.style={draw=FigAxis, rounded corners=2pt, fill=FigBand, align=left,
@@ -785,15 +788,15 @@ Diego's DSMLP.
 \bibliographystyle{style/dsc180bibstyle}
 
 \clearpage
-\appendix
+\makeappendix
 
-\section{Other Avenues Explored}
+\subsection{Other Avenues Explored}
 \label{app:other}
 
 These experiments informed the main line of work but did not enter it. Each used its own
 split or dataset, so their numbers should not be pooled with the main results.
 
-\subsection{Starter-scan models}
+\subsubsection{Starter-scan models}
 \label{app:starter}
 
 On the 43 starter cases Ryan compared a training-mean baseline, linear models, additive
@@ -826,7 +829,7 @@ not show that forests or splines are unsuitable for TGLF in general.
   \label{tab:starter}
 \end{table}
 
-\subsection{Model families on \texttt{scan\_db}}
+\subsubsection{Model families on \texttt{scan\_db}}
 \label{app:family}
 
 Before the ensemble was built, Sweekrit compared a random forest, XGBoost, and a single MLP, each
@@ -839,7 +842,7 @@ against 0.2\,ms for the MLP. On the 43 starter cases the log-target MLP reached 
 RMSE 0.035 and $R^2$ 0.987, while the ridge baseline and the raw-target forest scored $R^2$ of
 $-0.55$ and $-0.07$. These results led us to the network ensemble.
 
-\subsection{Activation search}
+\subsubsection{Activation search}
 \label{app:activation}
 
 With the 11--64--64--8--3 architecture, data, scalers, seeds, and minibatch order held
@@ -867,7 +870,7 @@ GELU/tanh, and the alternatives were not retuned.
   \label{tab:activations}
 \end{table}
 
-\subsection{Network depth and a second interval ensemble}
+\subsubsection{Network depth and a second interval ensemble}
 \label{app:depth}
 
 Joseph ran a separate search on the same \texttt{scan\_db} split (seed 42; 3,496 training,
@@ -893,7 +896,7 @@ of $Q_i$, $Q_e$, and $\Gamma_e$ were 7.01, 3.16, and $-0.02$ against TGLF's 4.44
 Section~\ref{sec:res-limits} overpredicted this particle flux by a factor of 2.1, so two
 ensembles trained on the same scan missed it in opposite directions.
 
-\subsection{Quantile-regression ensembles}
+\subsubsection{Quantile-regression ensembles}
 \label{app:quantile}
 
 Sweekrit trained ensembles whose networks output the 5th, 50th, and 95th percentiles of
@@ -910,7 +913,7 @@ six Stage 5 inputs and a split that keeps runs from the same base case together,
 $R^2$ was 0.940, 0.788, and 0.851, with 94--97\% interval coverage; these are the models in
 the first row of Table~\ref{tab:widened}.
 
-\subsection{Gradient-boosted trees with bootstrap intervals}
+\subsubsection{Gradient-boosted trees with bootstrap intervals}
 \label{app:gbdt}
 
 Aryan trained a histogram gradient-boosting regressor \citep{friedman2001,ke2017lightgbm}
@@ -924,7 +927,7 @@ fell to 60\% for $Q_i$ when the ion temperature gradient or the Shafranov shift 
 range. Each model trained
 in 1--2\,s and predicted in about 12--15\,$\mu$s per case in batches.
 
-\subsection{Further Stage 5 studies}
+\subsubsection{Further Stage 5 studies}
 \label{app:stage5}
 
 Ryan tested four extensions of the selected specialists on the shot-128913 split, each with
@@ -944,7 +947,7 @@ a rule for adoption declared before testing. None was carried into Stages 6 and 
         criteria; the best ion-heat edit raised test RMSE by 6.7\%.
 \end{itemize}
 
-\section{Reproducing the Results}
+\subsection{Reproducing the Results}
 \label{app:repro}
 
 The repository's \texttt{README.md} lists the commands for each member's work and
