@@ -41,7 +41,7 @@
 
 % ---------------- Stage A: surrogate pretraining ----------------
 \node[proc]  (samp)  at (0*\dx,0) {Random input\\sampling $x$};
-\node[proc]  (tglfA) at (1*\dx,0) {TGLF runs\\{\scriptsize at SDSC}};
+\node[proc]  (tglfA) at (1*\dx,0) {TGLF runs\\{\scriptsize on DSMLP}};
 \node[store] (bulk)  at (2*\dx,0) {Large TGLF\\dataset};
 \node[model] (trS)   at (3*\dx,0) {\textbf{Train} $S_\phi$\\{\scriptsize NN ensemble}\\[-2pt]{\scriptsize 5th/50th/95th pct.}};
 \node[mon]   (evS)   at (4*\dx,0) {Evaluate on\\held-out TGLF};

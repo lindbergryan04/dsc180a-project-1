@@ -54,6 +54,14 @@
 %%%% Main Contents
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\section{Context}
+
+A fusion power plant would make electricity by heating hydrogen fuel to more than 100 million degrees Celsius, hot enough for nuclei to fuse and release energy. A tokamak holds this fuel, a plasma, in a doughnut-shaped magnetic field. The field slows the escape of heat but does not stop it: small-scale turbulence carries heat and particles from the hot core to the cooler edge. How fast that happens limits how hot and dense the core can get, which sets how much power a machine of a given size can produce.
+
+Physicists predict this turbulent transport in two ways. Detailed simulations follow the turbulence directly; the 43 simulations in the dataset we analyzed last quarter each ran on 27 supercomputer nodes, for a median of 25 hours. Reduced models give an answer in seconds to minutes, fast enough to run inside the codes that plan experiments and design new machines, but they disagree with the detailed simulations by a median of 16--46\% on those 43 cases, depending on the quantity. We ask whether a machine-learning correction, trained on a few hundred detailed simulations that already exist, can move the reduced model's predictions closer to the detailed ones, and whether we can tell in advance where the correction should not be trusted.
+
+\textbf{Impact.} If the correction works, planning and design codes get predictions closer to the detailed simulations for the cost of one reduced-model call. If it does not, the project measures how many detailed simulations such a correction would need, which tells groups how much computing time a new simulation campaign would require.
+
 \section{Objective}
 
 Use broad TGLF data and sparse nonlinear CGYRO references to train a neural network (NN) correction to TGLF for heat and particle transport, and test whether it moves predictions closer to CGYRO across plasma regimes.
@@ -114,7 +122,13 @@ The outcomes are an uncertainty-aware hybrid model that moves flux predictions c
 
 \section{Data and a TGLF-informed hybrid model}
 
-\textbf{Data.} About 300 nonlinear CGYRO cases span a range of plasma regimes. For each, we run TGLF on the same input deck, with the same version and saturation settings as the bulk data, and save both the fluxes and the wavenumber-resolved linear spectra. To pretrain the surrogate, we generate a large TGLF dataset from randomly sampled inputs at the San Diego Supercomputer Center (SDSC). We first audit all datasets for coverage, mutual compatibility, and available diagnostics. Figure~\ref{fig:pipeline} summarizes the data and training pipeline.
+\textbf{Data.} The project uses three datasets.
+\begin{itemize}
+      \item \textbf{SAT3 cases (in hand):} 43 public nonlinear CGYRO cases, each with a TGLF run on the same inputs \citep{dudding2024}, which we analyzed in Quarter~1. The cases fall into 26 lettered groups; cases in a group are isotope variants (H, D, T) of one condition. Each case ran for a median of 25 hours on 1,280 MPI ranks.
+      \item \textbf{DIII-D cases (access to be confirmed by January 1):} about 300 nonlinear CGYRO cases provided by Emily Belli. Before modeling, we confirm access, remove cases that duplicate the SAT3 set, and check that each case records the input deck, geometry, normalization, and averaging window needed to rerun TGLF on it.
+      \item \textbf{Bulk TGLF set (to be generated):} TGLF runs on UC San Diego's Data Science/Machine Learning Platform (DSMLP), where we ran TGLF in Quarter~1, with inputs sampled over the ranges spanned by the CGYRO cases, including the geometry inputs. Its size will be set after the data audit.
+\end{itemize}
+For each CGYRO case, we run TGLF on the same input deck, with the same version and saturation settings as the bulk set, and save both the fluxes and the wavenumber-resolved linear spectra. Figure~\ref{fig:pipeline} summarizes the data and training pipeline.
 
 \textbf{Design rationale.} CGYRO is too expensive to run in bulk, so the correction's training set stays small. TGLF is cheap enough to run for every prediction, and the large TGLF dataset pretrains a representation that the small CGYRO dataset can build on. The hybrid model has three components:
 \begin{itemize}
@@ -329,6 +343,8 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
       \item \textbf{Beating the state of the art:} the correction must achieve higher accuracy than current TGLF saturation rules, including SAT3 \citep{dudding2022} and learned saturation rules such as SAT3-NN \citep{sar2026}.
 \end{enumerate}
 
+\textbf{Scope.} The core study, which we commit to finishing, covers the data audit and grouped splits; design choices D1 and D3, D2 without the learned encoder, and D5 with ensemble intervals; and ablations A1--A4, A6, and A7. These answer Questions~1, 3, and 4 and the first half of Question~2. If the core finishes on schedule, we add the learned spectral encoder (D2), fine-tuning of the surrogate (D4), the other interval methods (D5), and a learned $\alpha_c(x)$ (A5); otherwise $\alpha_c$ stays fixed per channel.
+
 \begin{table}[H]
       \tablestyle
       \caption{Quarter plan.}
@@ -346,14 +362,12 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
       \end{tabular}
 \end{table}
 
-\textbf{Outcome.} The goal is an accurate model of nonlinear CGYRO fluxes that needs only one TGLF call per prediction, reducing the time needed for CGYRO-level predictions by a significant margin.
+\textbf{Primary output.} A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; and how much each TGLF input adds. If about 300 cases cannot support a correction that holds up on held-out groups, the report says so and gives the evidence.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%% Reference / Bibliography
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% The SAT3 dataset is listed in the references but not cited in the text.
-\nocite{dudding2024}
 \makereference
 
 \bibliography{reference}
