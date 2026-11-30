@@ -39,7 +39,7 @@ Diego Supercomputer Center).
 | `notebooks/` | One folder per member, with a `taskN/` folder per task. |
 | `src/` | Shared helpers: `tglf_parser.py` reads TGLF run folders into per-species `Gamma`, `Q`, `Pi` (momentum flux), and `S` (energy exchange) columns, and `d3d_profile.py` builds DIII-D inputs. |
 | `quarter_1_report/` | Quarter 1 report source, PDF, figures, and course style files. |
-| `quarter_2_proposal/` | Quarter 2 proposal source, PDF, references, and course template style, plus TikZ sources for its two figures. |
+| `quarter_2_proposal/` | Quarter 2 proposal and schedule sources and PDFs, references, and course template style, plus TikZ sources for the proposal's two figures. |
 | `tasks/` | Mentor instructions for Tasks 1 to 7, in Markdown. |
 | `reference_slides/` | Mentor slides and our Week 5 check-in presentation. |
 | `DATA.md` | Dataset descriptions, access, file formats, and quality checks. |
@@ -307,6 +307,14 @@ Like the Quarter 1 report, it needs the XCharter and Arial fonts; it also uses t
 
 Its two figures are TikZ diagrams in `quarter_2_proposal/figures/`. Each `.tex`
 compiles on its own with pdfLaTeX to the `.pdf` the proposal includes, plus a `.png` preview.
+
+The schedule, submitted as a separate PDF, is
+[quarter_2_proposal/Q2_Schedule.pdf](quarter_2_proposal/Q2_Schedule.pdf). It does not
+use the template and needs only the XCharter font:
+
+```sh
+cd quarter_2_proposal && latexmk Q2_Schedule.tex
+```
 
 ## Contributing
 
