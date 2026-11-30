@@ -39,7 +39,7 @@ Diego Supercomputer Center).
 | `notebooks/` | One folder per member, with a `taskN/` folder per task. |
 | `src/` | Shared helpers: `tglf_parser.py` reads TGLF run folders into per-species `Gamma`, `Q`, `Pi` (momentum flux), and `S` (energy exchange) columns, and `d3d_profile.py` builds DIII-D inputs. |
 | `quarter_1_report/` | Quarter 1 report source, PDF, figures, and course style files. |
-| `quarter_2_proposal/` | Quarter 2 proposal source and PDF, plus TikZ sources for its two figures. |
+| `quarter_2_proposal/` | Quarter 2 proposal source, PDF, references, and course template style, plus TikZ sources for its two figures. |
 | `tasks/` | Mentor instructions for Tasks 1 to 7, in Markdown. |
 | `reference_slides/` | Mentor slides and our Week 5 check-in presentation. |
 | `DATA.md` | Dataset descriptions, access, file formats, and quality checks. |
@@ -287,14 +287,19 @@ Build steps are in [quarter_1_report/README.md](quarter_1_report/README.md).
 ### Quarter 2 proposal
 
 [quarter_2_proposal/Q2_CGYRO_Proposal.pdf](quarter_2_proposal/Q2_CGYRO_Proposal.pdf)
-builds with pdfLaTeX:
+uses the course LaTeX template (`quarter_2_proposal/style/`, copied unchanged) and
+builds with XeLaTeX and BibTeX (`latexmkrc` selects XeLaTeX):
 
 ```sh
 cd quarter_2_proposal && latexmk Q2_CGYRO_Proposal.tex
 ```
 
+Like the Quarter 1 report, it needs the XCharter and Arial fonts; it also uses the
+`placeins` package. For Overleaf, upload `Q2_CGYRO_Proposal.tex`, `reference.bib`,
+`figures/`, and `style/`, and select XeLaTeX as the compiler.
+
 Its two figures are TikZ diagrams in `quarter_2_proposal/figures/`. Each `.tex`
-compiles on its own to the `.pdf` the proposal includes, plus a `.png` preview.
+compiles on its own with pdfLaTeX to the `.pdf` the proposal includes, plus a `.png` preview.
 
 ## Contributing
 
