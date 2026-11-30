@@ -1,0 +1,28 @@
+{
+  "model_run": "n14215_draw0_w128",
+  "training_cases": 14215,
+  "validation_cases": 3553,
+  "evaluation_cases": 1186,
+  "features": [
+    "RLTS_1",
+    "RLTS_2",
+    "RLNS_1",
+    "TAUS_2",
+    "XNUE",
+    "RMIN_LOC"
+  ],
+  "input_transform": "log10(XNUE), then StandardScaler fitted on training only",
+  "neighbors": 5,
+  "training_distance": "Fifth other neighbor, excluding self",
+  "sparse_threshold_quantile": 0.9,
+  "sparse_distance_cutoff": 0.6841619093354071,
+  "large_error_cutoff_quantile": 0.9,
+  "large_error_cutoff_source": "validation absolute errors, separately per flux",
+  "purpose": "Descriptive post hoc diagnostic of a frozen model, not a prospectively validated data-acquisition rule",
+  "source_sha256": {
+    "checkpoint": "147c779baf8600c59764e3783bdc94c8e16f83aacd0ae721ad4c3f6a55f9f7ef",
+    "support_csv": "c609289d4ed60d297c7f856fddd4f4cad32a68fa93680b746c8b2b0a4935640c",
+    "forecasts": "bc156251104207ac6d00240627d307c33d6d06b39a5095b6f56471ac57601250"
+  },
+  "code_sha256": "88231b7f00b789a09f220bd0936761298f67e7ad1439ad3d39b86c6d1b81ef0f"
+}

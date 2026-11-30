@@ -333,6 +333,49 @@ def cgyro():
     save(fig, "fig_cgyro")
 
 
+
+def support_and_error():
+    """Joey's frozen Stage 6 model: density of inputs is not an error label."""
+    import json
+    folder = REPO / "notebooks/jscalderon/task6/results"
+    cases = read(folder / "support_error_cases.csv")
+    summary = read(folder / "support_error_summary.csv").set_index("target")
+    method = json.loads((folder / "support_error_method.json").read_text())
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.55))
+    for ax, flux in zip(axes, FLUXES):
+        part = cases.loc[cases.target.eq(flux)]
+        for flagged, color in [(False, MUTED), (True, BLUE)]:
+            group = part.loc[part["sparse"].eq(flagged)]
+            ax.scatter(group.neighbor_distance, group.normalized_absolute_error,
+                       s=7, color=color, alpha=0.45, linewidths=0, rasterized=True)
+        ax.axvline(method["sparse_distance_cutoff"], color=INK, lw=0.8, ls="--")
+        ax.axhline(summary.loc[flux, "normalized_large_error_cutoff"], color=INK, lw=0.8, ls=":")
+        ax.set_yscale("symlog", linthresh=0.01)
+        ax.set_ylim(bottom=0)
+        ax.set_xlim(0, cases.neighbor_distance.max() * 1.04)
+        ax.set_title(FLUX_LABEL[flux])
+        ax.set_xlabel("5th-neighbor distance")
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("Absolute error / training SD")
+    legend_row(fig, [dot(MUTED, "Not flagged sparse"), dot(BLUE, "Flagged sparse")], y=0.99)
+    fig.tight_layout(w_pad=0.9)
+    save(fig, "fig_support_error")
+    # Generate report values from the saved tables rather than transcribing metrics.
+    values = {"SupportTrainCases": f'{method["training_cases"]:,}',
+              "SupportValidationCases": f'{method["validation_cases"]:,}',
+              "SupportEvalCases": f'{method["evaluation_cases"]:,}',
+              "SupportSparseCases": str(int(summary.sparse_n.iloc[0]))}
+    for flux, suffix in [("Q_i", "Qi"), ("Q_e", "Qe"), ("Gamma_e", "Ge")]:
+        row = summary.loc[flux]
+        values["SupportLarge" + suffix] = str(int(row.large_error_n))
+        values["SupportMissed" + suffix] = str(int(row.supported_large_error_n))
+        values["SupportCaught" + suffix] = f'{100 * row.large_errors_flagged_sparse_fraction:.1f}'
+        values["SupportSparseLow" + suffix] = str(int(row.sparse_other_error_n))
+    (OUT / "support_error_values.tex").write_text(
+        "% Generated from Joey's Task 6 support diagnostics; do not edit numbers manually.\n"
+        + "".join("\\newcommand{\\" + key + "}{" + value + "}\n" for key, value in values.items()))
+
+
 if __name__ == "__main__":
     coverage()
     generic_limits()
@@ -341,4 +384,5 @@ if __name__ == "__main__":
     learning_curves()
     transfer()
     cgyro()
+    support_and_error()
     print(f"Wrote {len(list(OUT.glob('*.pdf')))} figures to {OUT.relative_to(REPO)}")
