@@ -11,7 +11,7 @@
 \usepackage{placeins}
 \setlength{\emergencystretch}{1em}
 \hypersetup{
- pdftitle={Correcting quasilinear TGLF predictions toward nonlinear CGYRO simulations of fusion plasma turbulence},
+ pdftitle={Correcting Quasilinear TGLF Predictions toward Nonlinear CGYRO Simulations of Fusion Plasma Turbulence},
  pdfauthor={Sweekrit Bhatnagar, Ryan Lindberg, Joseph Calderon, Aryan Nath, Emily Belli, Jeff Candy, Igor Sfiligoi},
  pdfsubject={UC San Diego DSC 180 Quarter 2 research proposal}
 }
@@ -32,8 +32,8 @@
 %%%% Title and Authors
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\title{Correcting quasilinear TGLF predictions toward nonlinear\\
-      CGYRO simulations of fusion plasma turbulence}
+\title{Correcting Quasilinear TGLF Predictions toward Nonlinear\\
+      CGYRO Simulations of Fusion Plasma Turbulence}
 
 \author{Sweekrit Bhatnagar$^{1}$ \And
   Ryan Lindberg$^{1}$ \And
@@ -65,7 +65,7 @@ Physicists predict this turbulent transport in two ways. Detailed simulations fo
 
 \textbf{Impact.} If the correction works, planning and design codes get predictions closer to the detailed simulations for the cost of one reduced-model call. If it does not, the project measures how many detailed simulations such a correction would need, which tells groups how much computing time a new simulation campaign would require.
 
-\section{Background: gyrokinetic simulation and quasilinear models}
+\section{Background: Gyrokinetic Simulation and Quasilinear Models}
 \label{sec:background}
 
 Turbulence driven by temperature and density gradients dominates heat and particle losses from the core of a tokamak. Transport codes predict plasma profiles by repeatedly asking a turbulence model for the fluxes produced by local plasma parameters $x$: gradients, temperature and density ratios, magnetic geometry, collisionality, and rotation. We predict three fluxes in gyro-Bohm units: the ion heat flux $Q_i$, the electron heat flux $Q_e$, and the electron particle flux $\Gamma_e$.
@@ -89,7 +89,7 @@ A TGLF call takes seconds to minutes, and neural network (NN) surrogates of TGLF
 
 \textbf{Where TGLF and CGYRO disagree.} TGLF's linear step tracks linear gyrokinetics reasonably well. Most of the gap to nonlinear CGYRO comes from the saturation rule, which must compress nonlinear physics, such as zonal-flow regulation near instability thresholds and coupling between ion- and electron-scale turbulence, into a formula. Successive rules, most recently SAT3 \citep{dudding2022}, have narrowed the gap but not closed it. The intermediate TGLF quantities ($\gamma$, $\omega$, quasilinear weights, and per-$k_y$ fluxes) show which instabilities drive transport, so they are useful inputs for learning where TGLF departs from CGYRO.
 
-\section{Prior work}
+\section{Prior Work}
 
 Machine learning has addressed the TGLF--CGYRO gap in three ways:
 \begin{itemize}
@@ -100,7 +100,7 @@ Machine learning has addressed the TGLF--CGYRO gap in three ways:
 
 These studies reproduce TGLF or replace one of its components. To our knowledge, none tests whether a correction learned from a few hundred nonlinear CGYRO cases transfers to new conditions, or which TGLF information such a correction needs.
 
-\section{Proposed work and research questions}
+\section{Proposed Work and Research Questions}
 
 We use broad TGLF data and sparse nonlinear CGYRO references to train an NN correction to TGLF for heat and particle transport, and test whether about 300 nonlinear CGYRO cases can support a correction that transfers across plasma regimes. Speed is not the goal: TGLF runs for every prediction, and the aim is to get as close to CGYRO as TGLF information allows. The work has three parts:
 \begin{enumerate}
@@ -119,7 +119,7 @@ We address four questions:
 
 The outcomes are an uncertainty-aware hybrid model that moves flux predictions closer to CGYRO, and evidence on where nonlinear corrections transfer and where they fail when CGYRO coverage is sparse.
 
-\section{Data and a TGLF-informed hybrid model}
+\section{Data and a TGLF-Informed Hybrid Model}
 
 \textbf{Data.} The project uses three datasets.
 \begin{itemize}
@@ -207,7 +207,7 @@ Regions that are hard to model may also be where TGLF departs from CGYRO.
 \end{figure}
 
 
-\section{Design choices and experiments}
+\section{Design Choices and Experiments}
 \label{sec:design}
 
 Experiments run in two stages on fixed, grouped train, validation, and test splits (Section~\ref{sec:eval}):
@@ -319,7 +319,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
       \end{tabular}
 \end{table}
 
-\section{Evaluation under sparse nonlinear coverage}
+\section{Evaluation under Sparse Nonlinear Coverage}
 \label{sec:eval}
 
 \textbf{Reference data.} Each model is tested against the data it is meant to match:
@@ -334,7 +334,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 
 % Keep the design and ablation tables before the decision plan.
 \FloatBarrier
-\section{Decision points and contingency plan}
+\section{Decision Points and Contingency Plan}
 \label{sec:contingency}
 
 \textbf{Decision criterion.} The correction must beat uncorrected TGLF against CGYRO in both accuracy and precision for all three fluxes. For each metric $M$, we report $100(1-M_{\mathrm{model}}/M_{\mathrm{TGLF}})\%$ improvement when the baseline metric is nonzero. We require lower MAE and lower error standard deviation in every channel, supported by paired 95\% bootstrap confidence intervals for the model-minus-TGLF differences lying below zero. Bootstrap draws resample whole discharge or scan groups, keeping the model and TGLF predictions paired. Repeated training seeds check whether the improvement is reproducible. Speed is not a decision criterion.
@@ -347,7 +347,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 
 \textbf{Incremental supplementation.} Add TGLF cases in small batches selected near candidate regions, retaining CGYRO supervision throughout. Train with separately averaged CGYRO and TGLF losses, $\mathcal L=\overline{\mathcal L}_{\mathrm{CGYRO}}+\lambda\overline{\mathcal L}_{\mathrm{TGLF}}$, and tune both batch size and the TGLF weight $\lambda$ on CGYRO validation results. This prevents the much larger TGLF pool from determining its influence through sample count alone. After each batch, reevaluate every flux globally and in the targeted regions; reject additions that degrade the retained validation solution and stop when further additions no longer help. Compare targeted additions with CGYRO-only training and equal-size random TGLF additions to determine whether selecting sparse regions adds value. Final evaluation compares the selected models with TGLF on the untouched CGYRO test groups.
 
-\section{Challenges and quarter plan}
+\section{Challenges and Quarter Plan}
 
 \textbf{Challenges.} We expect two main challenges:
 \begin{enumerate}
@@ -376,7 +376,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
       \end{tabular}
 \end{table}
 
-\section{Primary output}
+\section{Primary Output}
 \label{sec:output}
 
 A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; and how much each TGLF input adds. If the available CGYRO cases do not establish an improvement from correction, the report states that result and distinguishes clear failure from insufficient evidence. If we pursue the contingency, it also reports whether targeted, weighted TGLF supplementation improves the direct CGYRO ensemble relative to CGYRO-only training, random supplementation, and uncorrected TGLF.
