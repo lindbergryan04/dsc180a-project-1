@@ -56,21 +56,18 @@
   The trapped gyro-Landau fluid model TGLF predicts turbulent heat and particle fluxes in
   tokamak plasmas, but a transport simulation calls it many times. We trained neural
   network surrogates for the ion heat, electron heat, and electron particle fluxes and
-  tested them in stages that move from a generic parameter scan toward real DIII-D
-  plasmas. On the 5,000-case generic scan, a five-network ensemble reached test $R^2$ of
-  0.958, 0.965, and 0.975 against TGLF. The same model overpredicted the particle flux of a
-  DIII-D plasma by a factor of 2.1, and 67\% of the DIII-D database we then built lies
-  outside the scan's ranges. Trained on 7,331 runs for DIII-D shot 128913, separate
-  ensembles for each flux lowered test error by 7--22\% relative to a single joint
-  ensemble, and calibrated 90\% intervals covered 91--93\% of held-out cases. Coverage fell
-  to 82--86\% on 240 cases at radii between the training radii, and to 37--51\% where the
-  TGLF flux changes sharply with radius. With 23,694 runs, error was still falling at the
-  training radii but had flattened between them. The surrogate's median error, 2--5\%, is
-  below TGLF's own 5--12\% sensitivity to its numerical resolution. None of these models
-  transferred to a second discharge: on 517 cases from shot 193870, $R^2$ was 0.60 for
-  electron heat flux and negative for the other two fluxes. Retraining on a database that
-  covers the second discharge's inputs and varies the safety factor and magnetic shear
-  raised $R^2$ on its profile to 0.58--0.69. Finally, on 43 cases with nonlinear CGYRO
+  tested them in stages, from a generic parameter scan to real DIII-D plasmas. On a
+  5,000-case generic scan, a five-network ensemble reached test $R^2$ of 0.958--0.975
+  against TGLF, but it overpredicted the particle flux of a DIII-D plasma by a factor of
+  2.1. For DIII-D shot 128913, separate ensembles for each flux lowered test error by
+  7--22\% relative to a single joint ensemble. Calibrated 90\% intervals covered 91--93\%
+  of held-out cases but only 37--51\% at a radius between the training radii where the flux
+  changes sharply. Adding runs helped only at the training radii, and the median error,
+  2--5\%, is already below TGLF's own 5--12\% sensitivity to its numerical resolution. None
+  of these models transferred to a second discharge, where $R^2$ was 0.60 for electron heat
+  flux and negative for the other two; retraining on a database that covers its inputs and
+  varies the safety factor and magnetic shear raised $R^2$ on its profile to 0.58--0.69. On
+  43 cases with nonlinear CGYRO
   simulations, the surrogate's error against TGLF is 3--8 times smaller than TGLF's own
   difference from CGYRO.
 \end{abstract}
@@ -87,14 +84,19 @@ density profiles, so every integrated tokamak simulation needs a turbulent trans
 Nonlinear gyrokinetic codes such as CGYRO \citep{candy2016} compute the fluxes from first
 principles, but each simulation must follow the turbulence for about 1,000 normalized time
 units on a parallel computer before its fluxes can be averaged. Quasilinear models trade some accuracy for speed. TGLF
-\citep{staebler2007} is the reduced model used at DIII-D: in our runs it took 32\,s per case
-on one CPU of UC San Diego's Data Science/Machine Learning Platform (DSMLP). A transport
-solver that evolves a profile calls the model at every radius and time step, so even 32\,s
-per call limits how many scenarios can be studied. A neural network surrogate learns TGLF's
+\citep{staebler2007} is the reduced model used at DIII-D: our runs at 13 radii of a DIII-D
+plasma took 30--35\,s each on one CPU core of UC San Diego's Data Science/Machine Learning
+Platform (DSMLP), while \citet{meneghini2017} reported 2 CPU-seconds per call. A transport
+solver that evolves a profile calls the model at every radius and time step, so even
+seconds per call limit how many scenarios can be studied. A neural network surrogate learns TGLF's
 input-to-flux map from stored runs; our ensembles return a prediction in 0.4--1.1\,ms.
 
 The prediction targets are the ion heat flux $Q_i$, the electron heat flux $Q_e$, and the
-electron particle flux $\Gamma_e$, all in gyro-Bohm units. Almost every score in this report
+electron particle flux $\Gamma_e$, all in gyro-Bohm units: heat fluxes are divided by
+$Q_{\mathrm{GB}} = n_e c_s T_e (\rho_s/a)^2$ and particle flux by
+$\Gamma_{\mathrm{GB}} = n_e c_s (\rho_s/a)^2$, where $n_e$ and $T_e$ are the electron
+density and temperature, $c_s$ is the ion sound speed, $\rho_s$ the ion sound gyroradius,
+and $a$ the plasma minor radius. Almost every score in this report
 measures agreement with TGLF. Agreement with TGLF does not establish agreement with
 experiment or with nonlinear gyrokinetics; Section~\ref{sec:res-cgyro} measures the second
 gap directly.
@@ -132,7 +134,8 @@ previous one raised.
   \end{tikzpicture}
   \caption{The seven stages of the project and the CGYRO check. Each box gives the data
     used and the question asked. Stages 1--3 use course datasets; stages 4--7 use TGLF
-    runs for DIII-D plasmas, most of which our team generated.}
+    runs for DIII-D plasmas generated by our team and by a second course team, team B
+    (Section~\ref{sec:data}).}
   \label{fig:pipeline}
 \end{figure}
 
@@ -216,7 +219,8 @@ ranges (collision frequency on a logarithmic scale) around one reference case wi
 circular-like geometry. \texttt{scan\_db\_outside} contains nine groups of 30 cases that
 each push one input beyond its \texttt{scan\_db} range, and \texttt{data\_d3d} contains 300
 TGLF runs with inputs drawn within the measurement error bars of a DIII-D plasma at
-$r/a=0.5$.
+normalized minor radius $r/a=0.5$, where $r/a$ runs from 0 at the magnetic axis to 1 at
+the plasma edge.
 
 \paragraph{DIII-D shot 128913.} The course supplied TGLF inputs for shot 128913 at 13
 radii from $r/a=0.20$ to $0.80$. Each of our four members generated 1,000 cases with a
@@ -227,8 +231,9 @@ factor in $[0.75,1.25]$, and the collision frequency by a factor between 0.5 and
 uniformly in $\log_{10}$. Geometry and all other settings stay at the supplied values for
 that radius. Before generating cases we ran TGLF at the 13 supplied radii and matched all
 39 reference fluxes to three significant figures. The merged team table has 3,884 cases,
-because one export was missing 116 runs when we merged it; team B's database used the same
-recipe. In machine-learning terms, the six model inputs are the five varied quantities and
+because one export was missing 116 runs when we merged it. A second course team, which we
+call team B (our team is team A in Table~\ref{tab:data}), generated its own shot-128913
+database with the same recipe. In machine-learning terms, the six model inputs are the five varied quantities and
 $r/a$; the geometry inputs change only with radius, so $r/a$ stands in for them.
 
 \begin{table}[tbp]
@@ -337,8 +342,8 @@ five varied quantities and $r/a$.
 
 The question was whether one network predicting all three fluxes is worse than a separate
 network for each. A matched comparison needs the same search effort for both, so the search
-ran in stages. It started from four controls: the Stage 2 joint design (64--64--8 hidden units) and the
-same design trained separately for each flux. Screening changed one setting at a time
+ran in stages. It started from four controls: the Stage 2 joint design (64--64--8 hidden
+units) and three copies of that design, each trained on one flux. Screening changed one setting at a time
 relative to the matching control: width, depth, bottleneck width, activations, and the
 transform of each input and target, 114 configurations in all. The best change in each of
 four groups (structure, activation, input transform, target transform) was then combined in
@@ -399,9 +404,8 @@ sizes and over 4,000--16,586 runs.
 
 We scored all 81 Stage 6 ensembles and the pooled Stage 5 specialists, without refitting,
 on the 13 shot-193870 profile points and its 517 perturbed cases (Team B's runs at
-\texttt{NBASIS} 12/12 with nonnegative heat flux). The handout then asks whether widening
-the input ranges and adding the safety factor and magnetic shear as inputs fixes the
-transfer. Sweekrit generated 8,000 new TGLF runs around shot 128913 (615 or 616 per radius,
+\texttt{NBASIS} 12/12 with nonnegative heat flux). We then tested whether widening the
+input ranges and adding the safety factor and magnetic shear as inputs fixes the transfer. Sweekrit generated 8,000 new TGLF runs around shot 128913 (615 or 616 per radius,
 seed 101) with the electron temperature-gradient factor widened to $[0.45, 1.4]$, the
 density-gradient factor to $[0.04, 1.4]$ (log-uniform), and the temperature-ratio factor to
 $[0.75, 1.35]$, so that shot 193870's values are reachable at every radius. The same runs
@@ -439,12 +443,16 @@ individual failures as well as aggregate error.
 
 On \texttt{scan\_db}, the five-network ensemble reduced test RMSE by 59.6\%, 61.8\%, and
 77.2\% for $Q_i$, $Q_e$, and $\Gamma_e$ relative to the linear model (Table~\ref{tab:scandb}).
-On the 43 starter cases, which it never saw, it reached $R^2$ of 0.970, 0.997, and 0.988, yet
-it matched 25 of 27 temperature-gradient trend directions and predicted the wrong particle
-flux sign in two cases. The test cases had been inspected during earlier exploration, so
-these scores are not a pristine held-out estimate.
+On the 43 starter cases, which it never saw, it reached $R^2$ of 0.970, 0.997, and 0.988,
+but it got 2 of 27 temperature-gradient trend directions wrong and predicted the wrong
+particle-flux sign in two cases. The test cases had been inspected during earlier
+exploration, so these scores are not a pristine held-out estimate. The test $R^2$ in
+Table~\ref{tab:scandb} is close to the 0.958, 0.975, and 0.924 for $Q_i$, $Q_e$, and
+$\Gamma_e$ that \citet{meneghini2017} report for their TGLF network on validation data from
+about 4,000 time slices of 24 DIII-D discharges, though their 23 inputs and our 11 sample
+different domains.
 
-\begin{table}[tbp]
+\begin{table}[htb]
   \centering
   \small
   \begin{tabular}{lrrrrrr}
@@ -656,9 +664,8 @@ $-1.75$, and $-1.41$.
 The six model inputs cannot represent this change. Radius stands in for geometry within one
 discharge, so a model that has learned how flux varies with $r/a$ in shot 128913 applies
 that geometry to shot 193870 as well. Retraining on the widened database
-(Section~\ref{sec:meth-transfer}) with $q$ and $q'$ as inputs changed the profile result
-from failure to useful accuracy (Table~\ref{tab:widened}): $R^2$ rose to 0.60, 0.69, and
-0.58, and none of the 13 profile points remained outside the training ranges, compared with
+(Section~\ref{sec:meth-transfer}) with $q$ and $q'$ as inputs raised the profile $R^2$ from
+negative values to 0.60, 0.69, and 0.58 (Table~\ref{tab:widened}), and none of the 13 profile points remained outside the training ranges, compared with
 nine before. The new database is harder to fit within its own range (test $R^2$ fell from
 0.94, 0.79, and 0.85 to 0.85, 0.66, and 0.81), because it spans a wider domain with two more
 inputs. Two cautions apply. The ranges were widened using shot 193870's input values, so
@@ -697,6 +704,15 @@ The surrogate's RMSE against CGYRO (13.3, 10.4, 3.9) is close to TGLF's, because
 reproduces TGLF, gaps included; its slightly lower particle-flux error comes from its
 upward bias against TGLF partly cancelling TGLF's downward bias, not from learning CGYRO.
 
+These gaps match what \citet{dudding2022} reported for the same CGYRO simulations. They
+found the quasilinear models, TGLF-SAT2 included, below CGYRO's ion heat flux and attributed
+the difference to the finer grids of these simulations compared with the simulations used
+to develop SAT1 and SAT2. They also showed that at density gradient $a/L_n = 3$, CGYRO's ion heat flux
+falls with isotope mass while TGLF-SAT2's rises. Both triplets at that gradient in the
+course data show this reversal: from hydrogen to tritium, CGYRO's $Q_i$ falls from 68.8 to
+41.7 and from 95.0 to 76.0, while TGLF-SAT2's rises from 35.8 to 43.0 and from 78.5 to
+122.8. The surrogate rises with TGLF, so it inherits the error.
+
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_cgyro.pdf}
@@ -715,8 +731,8 @@ binding limits are coverage, not capacity. The generic surrogate was biased at a
 condition near the low end of its scan's ranges; the shot-128913 surrogates lost accuracy between
 their training radii, where more runs at the same radii did not help; and they failed on a
 second discharge whose geometry they never saw and could not represent. Adding the safety
-factor and shear as inputs and sampling the new discharge's ranges restored useful
-accuracy. A surrogate meant for more than one plasma therefore needs geometry inputs and
+factor and shear as inputs and sampling the new discharge's ranges raised its profile $R^2$
+from negative values to 0.58--0.69. A surrogate meant for more than one plasma therefore needs geometry inputs and
 training data that span the geometries and radii it will be used at, and adding runs at
 already-covered points buys little.
 
@@ -748,16 +764,20 @@ the correction against CGYRO and the base surrogate against TGLF separately.
 \section{Conclusion}
 \label{sec:conclusion}
 
-Neural network ensembles reproduce TGLF accurately inside the data they were trained on:
-test $R^2$ of 0.96--0.98 on a generic scan, and median errors of 2--5\% on a DIII-D
-discharge, below TGLF's own resolution sensitivity. Their failures follow the gaps in their
+Within one DIII-D discharge, neural network ensembles reproduce TGLF more closely than TGLF
+reproduces itself at a finer resolution. Their failures follow the gaps in their training
 data: a DIII-D condition near the low end of a generic scan's ranges, radii between the
-training radii, and a second discharge with different geometry. Per-flux specialists and pooling
-give modest gains whose uncertainty intervals include zero, and validation-calibrated
-intervals hold only for data like the validation set. Covering the second discharge's
-inputs and adding geometry inputs restored useful accuracy on its profile. For the 43
-cases with nonlinear simulations, the surrogate's error is three to eight times smaller
-than TGLF's difference from CGYRO.
+training radii, where their calibrated intervals also under-covered, and a discharge with
+different geometry. Since the surrogate's error is now small next to TGLF's difference from nonlinear
+CGYRO, the larger remaining gain lies in correcting TGLF, which is the aim of our Quarter 2
+project.
+
+\section*{Acknowledgments}
+
+We thank our mentors, Emily Belli, Jeff Candy, and Igor Sfiligoi. Ketan Mittal and Jaden
+Goelkel of team B generated 19,838 of the 23,694 shot-128913 runs used in Stage 6, 1,186 of the 1,438
+intermediate-radius cases, and the 517 varied shot-193870 cases. We ran TGLF on UC San
+Diego's DSMLP.
 
 \makereference
 
@@ -776,7 +796,7 @@ split or dataset, so their numbers should not be pooled with the main results.
 \subsection{Starter-scan models}
 \label{app:starter}
 
-On the 43 starter cases we compared a training-mean baseline, linear models, additive
+On the 43 starter cases Ryan compared a training-mean baseline, linear models, additive
 splines, quadratic terms with interactions, and a random forest, holding out one letter
 group at a time so that related isotope cases stayed together (Table~\ref{tab:starter}).
 Using the logarithm of collision frequency improved every linear fit. The quadratic model
@@ -809,7 +829,7 @@ not show that forests or splines are unsuitable for TGLF in general.
 \subsection{Model families on \texttt{scan\_db}}
 \label{app:family}
 
-Before building the ensemble, we compared a random forest, XGBoost, and a single MLP, each
+Before the ensemble was built, Sweekrit compared a random forest, XGBoost, and a single MLP, each
 trained on raw and log-transformed heat fluxes and tuned by the same cross-validated grid
 search, against a ridge baseline. With all 3,496 training cases, the MLP's mean validation
 normalized RMSE was 0.233 on raw targets and 0.215 on log targets, against 0.395 and 0.355
@@ -823,7 +843,7 @@ $-0.55$ and $-0.07$. These results led us to the network ensemble.
 \label{app:activation}
 
 With the 11--64--64--8--3 architecture, data, scalers, seeds, and minibatch order held
-fixed, we compared four activation pairs on the \texttt{scan\_db} validation set
+fixed, Ryan compared four activation pairs on the \texttt{scan\_db} validation set
 (Table~\ref{tab:activations}). GELU/ReLU had the lowest mean normalized RMSE, 4.3\% below
 GELU/tanh, but its electron-heat error was higher. The learning rate had been tuned for
 GELU/tanh, and the alternatives were not retuned.
@@ -846,6 +866,32 @@ GELU/tanh, and the alternatives were not retuned.
     the mean over fluxes of validation RMSE divided by the training standard deviation.}
   \label{tab:activations}
 \end{table}
+
+\subsection{Network depth and a second interval ensemble}
+\label{app:depth}
+
+Joseph ran a separate search on the same \texttt{scan\_db} split (seed 42; 3,496 training,
+750 validation, and 750 test cases). Six GELU networks varied width, depth, and the target
+transform. A 64--64--64 network with log heat-flux targets had the lowest mean validation
+normalized RMSE, 0.204 against 0.222 for two 64-unit layers, and averaging three seeds of it
+lowered that to 0.189. On the test set this three-network ensemble reached RMSE of 17.13,
+12.70, and 3.45 gyro-Bohm units ($R^2$ 0.949, 0.955, and 0.972) for $Q_i$, $Q_e$, and
+$\Gamma_e$, behind the five-network ensemble of Table~\ref{tab:scandb}. On the 43 starter
+cases its $R^2$ was 0.949, 0.986, and 0.996, and it ordered the ion heat flux of the three
+isotopes as TGLF did in seven of eight triplets.
+
+For his interval study he trained five scikit-learn networks with two 64-unit ReLU layers
+on 3,500 cases with untransformed targets, and set each interval's half-width to a split
+conformal multiplier times the member standard deviation plus 2\% of the training standard
+deviation. Test coverage was 89.2\%, 89.7\%, and 93.1\% for $Q_i$, $Q_e$, and $\Gamma_e$.
+On the nine out-of-range groups, mean absolute error grew 1.5 to 5.3 times while interval
+width grew 1.3 to 2.6 times, and pooled coverage fell to 81--83\%. When the ion temperature
+gradient left its range, ion heat-flux error grew 4.55 times and width 2.03 times, and the
+intervals covered 18 of 30 runs. On the 300 \texttt{data\_d3d} runs its mean predictions
+of $Q_i$, $Q_e$, and $\Gamma_e$ were 7.01, 3.16, and $-0.02$ against TGLF's 4.44, 4.12, and
+0.48. The ensemble of
+Section~\ref{sec:res-limits} overpredicted this particle flux by a factor of 2.1, so two
+ensembles trained on the same scan missed it in opposite directions.
 
 \subsection{Quantile-regression ensembles}
 \label{app:quantile}

@@ -9,6 +9,7 @@ local inputs while keeping geometry fixed at each radius. Each member contribute
 | `team_database.py` | Merge the four members' exports, check every row, and count cases outside the `scan_db` design limits |
 | `d3d_database_seed180401.csv` | Ryan's 1,000 cases (seed 180401), run on DSMLP |
 | `d3d_team_database.csv` | The 3,884-case team table that Tasks 5–7 train on |
+| `profile_tglf_seconds.csv` | Wall time of each Step 1 profile run on DSMLP, one case at a time with one OpenMP thread (`tglf -e tglf_sat2 -n 1`): mean 32.28 s, range 30.12–35.06 s. The report's TGLF cost figure comes from this table |
 | `01_d3d_team_database.ipynb` | Read-only summary of the team table |
 
 ## Commands
