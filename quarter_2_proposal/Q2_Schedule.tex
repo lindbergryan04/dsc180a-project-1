@@ -109,7 +109,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             Week 6 &
             Test set scored once; results tables and main figures. &
             \cW Website updated with the main results; data pipeline rerun from a fresh clone. &
-            \cM Surrogate and input-ablation figures; drafts of those paper sections. &
+            \cM Data-need map (A8): spread vs.\ validation error; regions ranked by spread. Surrogate and ablation figures. &
             \cM Learning curve and correction figures from Joseph's Week~6 test tables; methods section draft. &
             \cE One-time test scoring with bootstrap intervals; results tables.
             \rowsep
@@ -145,8 +145,8 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \cD Data & Aryan (lead, through Week~3); Sweekrit (TGLF runs and features, through Week~1) &
             The matched TGLF--CGYRO table for the DIII-D and SAT3 cases, with exclusion reasons, CGYRO averaging uncertainty, spectral features, and an inventory of the bulk TGLF set. &
             Table v1 at the end of Week~1; v2 in Week~2. \rowsep
-            \cM Models & Ryan (lead: the correction); Sweekrit (surrogate and ablations, from Week~2) &
-            The TGLF-plus-correction model selected on validation folds; the surrogate, its signals, and the surrogate-only variant; the input and data-amount ablations. &
+            \cM Models & Ryan (lead: the correction); Sweekrit (surrogate, ablations, and the data-need map, from Week~2) &
+            The TGLF-plus-correction model selected on validation folds; the surrogate, its signals, and the surrogate-only variant; the input and data-amount ablations; the data-need map ranking input regions by ensemble spread. &
             Validation predictions to Evaluation each week; Stage~1 frozen by mid-Week~4; all choices frozen by the end of Week~5. \rowsep
             \cE Evaluation & Joseph (lead) &
             Shared folds and metrics; TGLF's error against CGYRO, the bar to beat; the CGYRO-only ensemble; the Week~2 review and the mid-Week~4 decision; the one-time test scoring. &
@@ -159,6 +159,8 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
 \end{table}
 
 \textbf{Reviews.} Aryan and Sweekrit review each other's data code. Ryan and Joseph review each other's models: the correction and the CGYRO-only ensemble are the two options at the mid-Week~4 decision, so each is checked by the other's owner.
+
+\textbf{Stretch goal.} If the core is on schedule at the end of Week~7, Weeks 8--10 also cover about 10 new CGYRO runs in the region the data-need map ranks highest, subject to a compute allocation confirmed with the mentors: half are added to training and half held out, and the correction's error on the held-out runs is compared before and after retraining (proposal Section~9).
 
 \textbf{If the group switches to the direct-CGYRO alternative.} If the mid-Week~4 decision favors direct CGYRO training with selective TGLF supplementation (proposal Section~8), these cells replace Week~4 from mid-week and Week~5. The correction comparisons already finished stay in the report, and Weeks 6--7 keep their deliverables, applied to the selected models.
 

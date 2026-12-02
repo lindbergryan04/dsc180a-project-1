@@ -7,6 +7,9 @@
 \IfFontExistsTF{Fira Code}{}{%
   \defaultfontfeatures[Fira Code]{UprightFont=lmmono10-regular.otf}}
 \usepackage{style/dsc180reportstyle} % import dsc180reportstyle.sty
+% Bold "Figure N" / "Table N" labels and smaller caption text, set apart from body text.
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, labelsep=period}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 % Figure palette (quarter_1_report/make_figures.py): blue subject, gray reference, warm-gray band.
@@ -63,7 +66,8 @@
   7--22\% relative to a single joint ensemble. Calibrated 90\% intervals covered 91--93\%
   of held-out cases but only 37--51\% at a radius between the training radii where the flux
   changes sharply. Adding runs helped only at the training radii, and the median error,
-  2--5\%, is already below TGLF's own 5--12\% sensitivity to its numerical resolution. None
+  2--5\%, is already below the 5--12\% change in TGLF's own fluxes when its basis-function
+  count \texttt{NBASIS} is raised from 12/12, the setting of our training labels, to 16/16. None
   of these models transferred to a second discharge, where $R^2$ was 0.60 for electron heat
   flux and negative for the other two; retraining on a database that covers its inputs and
   varies the safety factor and magnetic shear raised $R^2$ on its profile to 0.58--0.69. On
@@ -159,8 +163,8 @@ previous one raised.
         the validation data and too narrow between the training radii
         (Section~\ref{sec:res-intervals}).
   \item More runs at the same 13 radii reduce error at those radii, not between them.
-        The surrogate's error is already below TGLF's sensitivity to its own numerical
-        resolution (Section~\ref{sec:res-data}).
+        The surrogate's error is already below the change in TGLF's fluxes when
+        \texttt{NBASIS} is raised from 12/12 to 16/16 (Section~\ref{sec:res-data}).
   \item Models trained on one discharge failed on a second one with different geometry.
         Covering the second discharge's inputs and adding the safety factor and magnetic
         shear as inputs restored $R^2$ of 0.58--0.69 on its profile
@@ -509,6 +513,21 @@ quarter for the density gradient (8th percentile), magnetic shear (11th), and sa
 (23rd). The quantile-regression ensemble of Appendix~\ref{app:quantile} shows the same upward
 bias. This result motivated building a database around a DIII-D plasma.
 
+The same condition shows both what a surrogate is for and where it falls short. The
+\texttt{data\_d3d} inputs carry measurement error bars of $\pm$10\%, except $\pm$20\% for
+collision frequency and $\pm$5\% for $q$. Sweekrit propagated them through the
+quantile-regression ensemble by drawing 10,000 input sets uniformly within the error bars;
+predicting all of them took 0.078\,s, or 7.8\,$\mu$s per case, where TGLF needed 300
+separate runs. We measure flux uncertainty as half the 5--95\% range of the predicted flux,
+divided by its mean. The surrogate gave $\pm$28\%, $\pm$23\%, and $\pm$41\% for $Q_i$,
+$Q_e$, and $\Gamma_e$, against $\pm$42\%, $\pm$45\%, and $\pm$80\% from the 300 TGLF runs, so
+it understated the flux uncertainty by a factor of 1.5--2. Varying one input at a time, it
+identified the same dominant input for each flux as a linear fit to the TGLF runs ($R^2$
+0.88--0.91): the ion temperature gradient for $Q_i$ ($\pm$21.5\% against $\pm$31.5\%) and
+the density gradient for $Q_e$ ($\pm$14.0\% against $\pm$32.9\%) and $\Gamma_e$
+($\pm$34.4\% against $\pm$68.0\%). A surrogate this far from its training data can rank
+which measurements matter, but it cannot size the error bar they produce.
+
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_generic_limits.pdf}
@@ -636,9 +655,11 @@ large a network as 16,586 runs support.
 Is that error small? Table~\ref{tab:resolution} compares the full-data surrogate with TGLF
 itself. Changing TGLF's \texttt{NBASIS} from 12/12 to 16/16 moves its fluxes by a median
 5.2--12.0\%, while the surrogate's median difference from the 12/12 result is 2.2--4.7\%.
-On these 385 cases the surrogate reproduces TGLF more closely than TGLF reproduces itself at
-a finer resolution, so further accuracy against the 12/12 labels has limited physical
-meaning.
+On these 385 cases the surrogate reproduces the 12/12 labels more closely than TGLF reproduces
+them when its resolution is raised to \texttt{NBASIS} 16/16, so further accuracy against the
+12/12 labels has limited physical meaning. This benchmark measures agreement with TGLF only.
+It is separate from TGLF's error against nonlinear CGYRO (Section~\ref{sec:res-cgyro}),
+which is the error our Quarter~2 project targets.
 
 \begin{table}[tbp]
   \centering
@@ -727,22 +748,45 @@ this shows that covering a discharge's inputs fixes the failure, not that the mo
 generalizes to unseen discharges. And the comparison uses 13 profile points; the 517
 perturbed cases have not been scored with these models.
 
+Two simpler models trained on the same data serve as baselines (Table~\ref{tab:widened}): a
+network with one hidden layer of 60 units, the width \citet{meneghini2017} used, and a linear
+quantile model. Both networks moved from negative $R^2$ on all three fluxes to positive $R^2$
+on all three; the linear model did so only for $Q_i$. Its $Q_i$ $R^2$ of 0.71 exceeds the
+ensemble's 0.60, a reminder that differences of this size between models are not reliable
+on 13 points. The robust result is the change of sign, not the ranking.
+
+The intervals did not signal the failure. Before retraining, the ensemble's 90\% intervals
+covered 92\%, 100\%, and 100\% of the 13 profile points (12, 13, and 13 points) even though
+every $R^2$ was negative. After retraining, coverage was the same, while the mean interval
+width fell from 0.94, 0.40, and 1.35 to 0.75, 0.18, and 0.86 training standard deviations.
+As at the \texttt{data\_d3d} condition (Section~\ref{sec:res-limits}), coverage alone did
+not distinguish a wide interval around a wrong center from a narrow one around a good
+center.
+
 \begin{table}[tbp]
   \centering
   \small
-  \begin{tabular}{lrrrrrr}
+  \begin{tabular}{llrrrrrr}
     \toprule
-     & \multicolumn{3}{c}{$R^2$ on 13 profile points} & \multicolumn{3}{c}{Normalized RMSE} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Training data & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+     & & \multicolumn{3}{c}{$R^2$ on 13 profile points} & \multicolumn{3}{c}{Normalized RMSE} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Training data & Model & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
     \midrule
-    Two team databases, 6 inputs & $-0.99$ & $-1.75$ & $-1.41$ & 0.44 & 0.19 & 0.29 \\
-    Widened database with $q$, $q'$, 8 inputs & 0.60 & 0.69 & 0.58 & 0.20 & 0.06 & 0.12 \\
+    \multirow{3}{*}{\shortstack[l]{Two team databases,\\6 inputs}}
+      & Ensemble & $-0.99$ & $-1.75$ & $-1.41$ & 0.437 & 0.190 & 0.287 \\
+      & One 60-unit layer & $-0.81$ & $-2.00$ & $-3.11$ & 0.417 & 0.199 & 0.375 \\
+      & Linear & $-0.88$ & $-34.39$ & $-2.40$ & 0.424 & 0.683 & 0.341 \\
+    \midrule
+    \multirow{3}{*}{\shortstack[l]{Widened database,\\8 inputs with $q$, $q'$}}
+      & Ensemble & 0.60 & 0.69 & 0.58 & 0.196 & 0.064 & 0.120 \\
+      & One 60-unit layer & 0.49 & 0.32 & 0.81 & 0.221 & 0.095 & 0.081 \\
+      & Linear & 0.71 & $-2.19$ & $-0.05$ & 0.166 & 0.205 & 0.190 \\
     \bottomrule
   \end{tabular}
-  \caption{Sweekrit's quantile ensembles on the shot-193870 profile. Normalized RMSE uses
-    the training standard deviation of the original team-database model for both rows.
-    Median predictions; log heat-flux targets.}
+  \caption{Sweekrit's quantile ensembles and two baselines on the shot-193870 profile. The
+    ensemble has layers 64--64--8; every model averages five seeds. Normalized RMSE uses the
+    training standard deviation of the original team-database data for all rows. Median
+    predictions; log heat-flux targets.}
   \label{tab:widened}
 \end{table}
 
@@ -826,8 +870,8 @@ the correction against CGYRO and the base surrogate against TGLF separately.
 \section{Conclusion}
 \label{sec:conclusion}
 
-Within one DIII-D discharge, neural network ensembles reproduce TGLF more closely than TGLF
-reproduces itself at a finer resolution. Their failures follow the gaps in their training
+Within one DIII-D discharge, neural network ensembles reproduce TGLF at \texttt{NBASIS} 12/12
+more closely than TGLF reproduces itself when its resolution is raised to 16/16. Their failures follow the gaps in their training
 data: a DIII-D condition near the low end of a generic scan's ranges, radii between the
 training radii, where their calibrated intervals also under-covered, and a discharge with
 different geometry. Since the surrogate's error is now small next to TGLF's difference from nonlinear
@@ -965,12 +1009,30 @@ separate calibration step. Five networks of 11--64--64--8--9 units were averaged
 \texttt{scan\_db} test set the medians reached $R^2$ of 0.876, 0.804, and 0.814 for $Q_i$,
 $Q_e$, and $\Gamma_e$, and the intervals covered 94.8\%, 93.9\%, and 98.0\%. Interval width
 tracked training density: for $Q_i$, average relative width fell as the number of training
-cases in a flux bin rose (Spearman $-0.97$). At the \texttt{data\_d3d} condition this
+cases in a flux bin rose (Spearman $-0.97$). It did not track error outside the training
+ranges. On the nine \texttt{scan\_db\_outside} groups, normalized RMSE exceeded the in-range
+test value in 22 of 27 group-and-flux combinations, by up to a factor of 9.8 for $Q_e$ when
+the density gradient left its range, while the median relative interval width changed by
+factors of only 0.54 to 2.59; in that worst case it shrank slightly (0.93), and for
+$\Gamma_e$ in the same group it halved (0.54) while error rose 8.1-fold. Width did grow
+with distance beyond the range within most groups (Spearman up to 0.67, for $Q_e$ as $q$
+rose), but far more slowly than error. Coverage nonetheless stayed at 80--100\%, with 5 of
+27 combinations below 90\%, likely because the in-range intervals already over-covered.
+At the \texttt{data\_d3d} condition this
 ensemble also sat above TGLF (mean particle flux 1.38 against 0.48) and responded about half
 as strongly as TGLF to the density gradient. On the two shot-128913 team databases, with the
 six Stage 5 inputs and a split that keeps runs from the same base case together, its test
 $R^2$ was 0.940, 0.788, and 0.851, with 94--97\% interval coverage; these are the models in
 the first row of Table~\ref{tab:widened}.
+
+On the same split, a learning curve with one network per size (seed 42), trained on nested
+subsets of 50 to all 5,022 training runs, flattened early. Validation pinball loss fell 40\%
+from 50 to 1,081 runs and only another 4\% from 1,081 to 5,022. The one-layer network
+stopped improving after about 1,800 runs, and the linear model's loss stayed near 0.138 at
+every size, a limit of its form rather than of the data. With one draw per size this curve
+is noisy: the loss at 3,010 runs (0.0578) was higher than at 1,804 (0.0559). Stage 6
+(Section~\ref{sec:res-data}) found larger gains from more runs for the wider specialists at
+the training radii, so this flattening may reflect the smaller network as much as the data.
 
 \subsubsection{Gradient-boosted trees with bootstrap intervals}
 \label{app:gbdt}

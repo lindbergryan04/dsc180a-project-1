@@ -641,7 +641,7 @@ FUNCTION {bst.show.doi}
 % The string before DOI:
 %
 FUNCTION {bst.doi.pre}
-{ ". \href{http://dx.doi.org/" } % (default)
+{ ". \href{https://doi.org/" } % (default)
 
 % The string after DOI:
 %
@@ -1083,7 +1083,7 @@ FUNCTION {format.url}
 FUNCTION {format.doi}
 { doi empty$ bst.show.doi not or
     { "" }
-    { bst.doi.pre doi * bst.doi.post * }
+    { bst.doi.pre doi * "}{\nolinkurl{doi:" * doi * "}}" * }
   if$
 }
 

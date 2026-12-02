@@ -102,22 +102,24 @@ These studies reproduce TGLF or replace one of its components. To our knowledge,
 
 \section{Proposed Work and Research Questions}
 
-We use broad TGLF data and sparse nonlinear CGYRO references to train an NN correction to TGLF for heat and particle transport, and test whether about 300 nonlinear CGYRO cases can support a correction that transfers across plasma regimes. Speed is not the goal: TGLF runs for every prediction, and the aim is to get as close to CGYRO as TGLF information allows. The work has three parts:
+We use broad TGLF data and sparse nonlinear CGYRO references to train an NN correction to TGLF for heat and particle transport, and test whether about 300 nonlinear CGYRO cases can support a correction that transfers across plasma regimes. Speed is not the goal: TGLF runs for every prediction, and the aim is to get as close to CGYRO as TGLF information allows. The benchmark is uncorrected TGLF: on held-out CGYRO test cases, the corrected model must have a lower error against CGYRO than TGLF's own error against CGYRO, for each flux separately (Section~\ref{sec:contingency}). This differs from our Quarter~1 benchmark, which compared a surrogate's error against TGLF with the change in TGLF's fluxes when its resolution (\texttt{NBASIS}) is raised from 12/12 to 16/16.The work has four parts:
 \begin{enumerate}
       \item \textbf{Pretrained surrogate:} an NN trained on a large TGLF dataset to predict the 5th, 50th, and 95th percentiles of each flux.
       \item \textbf{TGLF-informed correction:} an NN trained on matched TGLF and CGYRO cases to predict the CGYRO--TGLF difference from TGLF fluxes, TGLF spectral features, and the surrogate's representation.
       \item \textbf{Information ablation:} a measure of how much each input contributes, compared with a surrogate-only variant that runs no physics code.
+      \item \textbf{Data-need map:} the spread of the correction ensemble's predictions at each input, used to locate the input ranges where additional CGYRO cases would most improve predictions.
 \end{enumerate}
 
-We address four questions:
+We address five questions:
 \begin{enumerate}
       \item Does the correction improve agreement with held-out CGYRO cases? By how much, in which regimes, and what causes it to fail where it makes predictions worse?
       \item Do the surrogate's 5--95\% interval width or its disagreement with TGLF predict where TGLF departs from CGYRO, and can they set how strongly to apply the correction?
       \item How many CGYRO cases does the correction need before it reliably improves predictions?
       \item Which inputs does the correction need (TGLF fluxes, spectral features, or the surrogate's representation), and how much does running TGLF add over the surrogate-only variant?
+      \item Does the correction ensemble's spread identify the input ranges where its error against CGYRO is largest, and therefore where new CGYRO runs are most needed?
 \end{enumerate}
 
-The outcomes are an uncertainty-aware hybrid model that moves flux predictions closer to CGYRO, and evidence on where nonlinear corrections transfer and where they fail when CGYRO coverage is sparse.
+The outcomes are an uncertainty-aware hybrid model that moves flux predictions closer to CGYRO, evidence on where nonlinear corrections transfer and where they fail when CGYRO coverage is sparse, and a ranked map of the input ranges where new CGYRO runs would most improve predictions.
 
 \section{Data and a TGLF-Informed Hybrid Model}
 
@@ -314,6 +316,12 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
             \opt In-range vs.\ out-of-range test cases (Section~\ref{sec:eval})
             \opt Breakdown by dominant mode &
             Where the correction transfers and where it makes predictions worse.
+            \rowsep
+            %
+            A8. Data-need map \q{Question~5} &
+            \opt Rank correlation of the ensemble spread $s_c(x)$ with the CGYRO error $\lvert\widehat F_c-F^{\mathrm{CGYRO}}_c\rvert$
+            \opt Input regions ranked by mean $s_c$ (Section~\ref{sec:eval}) &
+            Where new CGYRO runs would most improve predictions.
             \\
             \bottomrule
       \end{tabular}
@@ -332,6 +340,8 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 
 \textbf{Splits.} CGYRO test cases are grouped by distance to the nearest CGYRO training case in input space. In-range cases test interpolation; out-of-range cases test transfer. Cases from the same discharge or parameter scan are held out together, so near-duplicates cannot leak between training and test sets. If there are few in-range cases, we report only out-of-range results, with their uncertainty.
 
+\textbf{Where more CGYRO data is needed.} For each flux, the correction ensemble's spread $s_c(x)$ is the standard deviation of its $M$ members' predictions $\widehat F^{(m)}_c(x)$ at input $x$. Members agree where CGYRO training cases constrain them and diverge where cases are sparse, so $s_c$ marks where the correction is least supported by data. Before using it to direct data collection, we test whether it tracks error: for each flux, we report the rank correlation between $s_c(x)$ and the absolute CGYRO error $\lvert\widehat F_c(x)-F^{\mathrm{CGYRO}}_c(x)\rvert$ on the validation cases. We then compute $s_c$ on the bulk TGLF inputs, group them into regions of the scaled input space (scaling fitted on training data only), and rank the regions by mean $s_c$, reporting each region's input ranges. If $s_c$ does not track validation error for a flux, we report that result and do not use that flux's ranking to choose new runs. The spread reflects disagreement among members, not the time-averaging noise in CGYRO fluxes, so it indicates where new cases would constrain the model, not where repeated runs would reduce noise.
+
 % Keep the design and ablation tables before the decision plan.
 \FloatBarrier
 \section{Decision Points and Contingency Plan}
@@ -343,7 +353,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 
 \textbf{Alternative: direct CGYRO training with selective TGLF supplementation.} We reuse our Quarter~1 flux-specific NN ensemble architecture, retrain it directly on the audited CGYRO training cases, and adapt its input specification to the geometry and feature ranges in the combined data. The available pool comprises the 43 existing SAT3 cases and approximately 300 additional CGYRO cases, after removing duplicates and unusable cases. This CGYRO-only ensemble is the starting baseline. We then ask whether small subsets of the roughly 200,000 generated TGLF cases improve its predictions in regions poorly supported by CGYRO training data.
 
-\textbf{Separate sparse coverage from poor predictions.} We assess coverage using distances and local neighbor counts relative to CGYRO training cases in input space, with scaling fitted on training data only. We assess prediction quality separately using CGYRO validation errors by region and flux; ensemble disagreement is an additional diagnostic. Sparse regions with poor validation performance are candidates for supplementation. Sparse regions with good predictions are monitored rather than automatically supplemented. Poor predictions in well-covered regions instead prompt checks of model capacity, data quality, and TGLF--CGYRO differences; they do not by themselves justify adding TGLF labels. Regions without CGYRO validation references remain unevaluated rather than being assumed accurate or inaccurate.
+\textbf{Separate sparse coverage from poor predictions.} We assess coverage using distances and local neighbor counts relative to CGYRO training cases in input space, with scaling fitted on training data only. We assess prediction quality separately using CGYRO validation errors by region and flux; the ensemble spread $s_c$ (Section~\ref{sec:eval}) is an additional diagnostic. Sparse regions with poor validation performance are candidates for supplementation. Sparse regions with good predictions are monitored rather than automatically supplemented. Poor predictions in well-covered regions instead prompt checks of model capacity, data quality, and TGLF--CGYRO differences; they do not by themselves justify adding TGLF labels. Regions without CGYRO validation references remain unevaluated rather than being assumed accurate or inaccurate.
 
 \textbf{Incremental supplementation.} Add TGLF cases in small batches selected near candidate regions, retaining CGYRO supervision throughout. Train with separately averaged CGYRO and TGLF losses, $\mathcal L=\overline{\mathcal L}_{\mathrm{CGYRO}}+\lambda\overline{\mathcal L}_{\mathrm{TGLF}}$, and tune both batch size and the TGLF weight $\lambda$ on CGYRO validation results. This prevents the much larger TGLF pool from determining its influence through sample count alone. After each batch, reevaluate every flux globally and in the targeted regions; reject additions that degrade the retained validation solution and stop when further additions no longer help. Compare targeted additions with CGYRO-only training and equal-size random TGLF additions to determine whether selecting sparse regions adds value. Final evaluation compares the selected models with TGLF on the untouched CGYRO test groups.
 
@@ -355,7 +365,9 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
       \item \textbf{Beating uncorrected TGLF:} the correction must lower MAE against CGYRO relative to TGLF in at least one flux, by the criterion in Section~\ref{sec:contingency}. Three things make this hard: TGLF's error against CGYRO differs by flux, so a correction can help one flux and hurt another; part of each CGYRO flux is time-averaging noise that no correction can learn; and with about 300 cases grouped by discharge and scan, the confidence intervals may be too wide to show a real improvement.
 \end{enumerate}
 
-\textbf{Scope.} The initial correction study covers the data audit and grouped splits; design choices D1 and D3, D2 without the learned encoder, and D5 with ensemble intervals; and ablations A1--A4, A6, and A7. These answer Questions~1, 3, and 4 and the first half of Question~2. If the core finishes on schedule, we add the learned spectral encoder (D2), fine-tuning of the surrogate (D4), the other interval methods (D5), and a learned $\alpha_c(x)$ (A5); otherwise $\alpha_c$ stays fixed per channel. If the mid-Week~4 decision favors the contingency, direct CGYRO training and incremental TGLF supplementation replace the remaining optional correction experiments; the completed correction comparisons remain part of the report.
+\textbf{Scope.} The initial correction study covers the data audit and grouped splits; design choices D1 and D3, D2 without the learned encoder, and D5 with ensemble intervals; and ablations A1--A4 and A6--A8. These answer Questions~1, 3, 4, and 5 and the first half of Question~2. If the mid-Week~4 decision favors the contingency, direct CGYRO training and incremental TGLF supplementation replace the remaining optional correction experiments; the completed correction comparisons remain part of the report.
+
+\textbf{Stretch goals.} If the core finishes on schedule, we add the learned spectral encoder (D2), fine-tuning of the surrogate (D4), the other interval methods (D5), and a learned $\alpha_c(x)$ (A5); otherwise $\alpha_c$ stays fixed per channel. We also test the data-need map (A8) directly: we run about 10 new CGYRO cases in the highest-ranked region, add half of them to the training set, and hold out the other half. We compare the correction's MAE on the held-out new cases before and after retraining, alongside uncorrected TGLF. With five held-out cases, this checks the direction of the effect rather than meeting the criterion in Section~\ref{sec:contingency}. Each nonlinear run needs substantial compute (Section~\ref{sec:background}), so this goal depends on an allocation we will confirm with our mentors.
 
 \begin{table}[H]
       \tablestyle
@@ -370,8 +382,8 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
             Week 3 & Resolve the remaining correction comparisons using validation data and repeated seeds. \\[3pt]
             Week 4 & Determine the final direction by mid-week. If continuing, start the correction ablations; if switching, begin the CGYRO-only ensemble and coverage audit. \\[3pt]
             Week 5 & Pursue the selected direction: correction ablations, or small-batch TGLF supplementation with validation after each addition. Freeze model choices before opening the CGYRO test set. \\[3pt]
-            Weeks 6--7 & Analyze results: collect the results of all runs, compute correlations, and draw conclusions. \\[3pt]
-            Weeks 8--10 & Reserved for writing a paper draft and cleaning up the code so it is reproducible. \\
+            Weeks 6--7 & Analyze results: collect the results of all runs, compute correlations, build the data-need map, and draw conclusions. \\[3pt]
+            Weeks 8--10 & Reserved for writing a paper draft and cleaning up the code so it is reproducible. If the core is done, run the stretch CGYRO cases in the top-ranked region. \\
             \bottomrule
       \end{tabular}
 \end{table}
@@ -379,7 +391,7 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
 \section{Primary Output}
 \label{sec:output}
 
-A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; and how much each TGLF input adds. If the available CGYRO cases do not establish an improvement from correction, the report states that result and distinguishes clear failure from insufficient evidence. If we pursue the contingency, it also reports whether targeted, weighted TGLF supplementation improves the direct CGYRO ensemble relative to CGYRO-only training, random supplementation, and uncorrected TGLF.
+A paper-style report, with code that regenerates every table and figure from the audited data, and a project website that presents the main results for a general audience. The TGLF runs we generate are analyzed in the report as well: the surrogate's error on held-out TGLF runs, and how well the bulk set covers the inputs of the CGYRO cases. For each flux, the report gives the hybrid model's error on held-out CGYRO cases next to uncorrected TGLF, with confidence intervals; the cases and regimes where the correction makes predictions worse; how error changes with the number of CGYRO training cases; how much each TGLF input adds; and a ranked map of the input ranges where new CGYRO runs are most needed, with evidence on whether the ensemble spread tracks CGYRO error. If we complete the stretch goal, the report also states whether new CGYRO runs in the top-ranked region reduced error there. If the available CGYRO cases do not establish an improvement from correction, the report states that result and distinguishes clear failure from insufficient evidence. If we pursue the contingency, it also reports whether targeted, weighted TGLF supplementation improves the direct CGYRO ensemble relative to CGYRO-only training, random supplementation, and uncorrected TGLF.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%% Reference / Bibliography
