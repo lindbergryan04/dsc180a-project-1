@@ -108,6 +108,51 @@ specific enough that no task repeats across weeks ("EDA" alone fails).
 - **Code:** put reusable logic in `.py` modules and keep notebooks for
   running and plotting. Don't duplicate helpers that already exist in `src/`.
 
+## Writing audit (reports and proposals)
+When asked to audit or revise a report section, check it against these rules. Report each
+problem as the rule it breaks plus the location, propose the fix, and apply it only after
+the user agrees. Never change a number while rewording; copy values from the existing text
+or the saved outputs.
+
+**Structure**
+1. Methods and Results mirror each other: same order, same subsection titles, and a
+   "Results: Section X" / "Setup: Section Y" link at each pair.
+2. Sections follow the order of the work. Shared methods (protocol, intervals) come first;
+   stages follow in sequence.
+3. Each section states the question it answers. Each Methods subsection opens with a goal
+   sentence; each Results subsection opens with a bold one-line answer.
+4. Side studies that the main argument does not depend on go to the appendix. The main
+   text keeps only the result it cites, with a pointer to the appendix.
+
+**Form: lists and tables before paragraphs**
+5. A procedure is a numbered list of steps with bold step names, in the order performed.
+6. A set of settings (architecture, training, data split) is a two-column table.
+7. A comparison of several items across several attributes is a table.
+8. Table cells hold short values. Explanations go in the caption or the text. When rows
+   use different units (percentages next to absolute differences), state the unit in the
+   row or a row-group label, not only in the caption, and write intervals as [low, high].
+9. A number shown in a figure or table is not repeated in the prose; point to it instead.
+
+**Names and terms**
+10. Use a meaningful name instead of an identifier ("first discharge", not "shot 128913").
+    Give the identifier once, where the name is defined.
+11. Pair internal labels with what they mean ("per-flux specialists (Stage 5)").
+12. Define each technical term once, in the Key terms table, and point there.
+13. Say what a count refers to ("four pairs of activation functions", not "four pairs").
+14. Remove team-internal wording ("our table", "team B's later release") and details a
+    reader cannot use, such as random seeds.
+
+**Figures and diagrams**
+15. Draw a diagram only for structure that prose cannot show well, such as a
+    two-dimensional experiment design. Simple flows are numbered steps instead.
+16. Label diagrams in place: table-style axis headers, cells that state their meaning, and
+    color plus letter badges to link regions to text. Avoid floating annotations.
+17. Captions use the body font at a smaller size; figure text uses the plots' sans-serif.
+
+**Accuracy**
+18. A rewrite must not add facts. If a clearer sentence needs an inference, flag it for the
+    teammate who did the work instead of stating it.
+
 ## AI use
 `AI_USE.md` is our course AI-use statement. The team chooses the models and
 analyses and interprets the results. Keep work consistent with it, and tell

@@ -1,0 +1,117 @@
+% Stage 6 (Section 4.5) experiment design: data split, training grid of sizes and widths,
+% and which question each part of the grid answers. Counts come from Section 4.5.
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[italic]{mathastext}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+
+% Okabe-Ito palette
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiGreen}{HTML}{009E73}\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiPurple}{HTML}{CC79A7}
+
+\tikzset{
+  x=1mm, y=1mm,
+  base/.style={draw, align=center, font=\footnotesize, line width=0.6pt,
+               text width=24mm, minimum height=10mm, inner sep=2pt},
+  proc/.style={base, rounded corners=2pt, fill=oiSky!22, draw=oiBlue},
+  store/.style={base, cylinder, shape border rotate=90, aspect=0.12,
+                text width=24mm, fill=oiOrange!22, draw=oiOrange!80!black},
+  data/.style={base, text width=18mm, minimum height=9mm, rounded corners=1pt,
+               fill=white, draw=black!45},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, draw=black!80},
+  % axis lines of the training grid: size grows to the right, width grows downward
+  axis/.style={-{Stealth[length=2mm]}, line width=0.6pt, draw=black!40},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=3pt, inner sep=2mm},
+  lanetitle/.style={font=\small\bfseries, text=black!70, anchor=north west, inner sep=1.8mm},
+  cell/.style={draw=oiGreen!80!black, fill=oiGreen!22, line width=0.6pt, rounded corners=1pt,
+               minimum width=22mm, minimum height=6mm, font=\scriptsize, inner sep=0pt},
+  valcell/.style={cell, dashed, fill=white},
+  empty/.style={draw=black!12, fill=white, rounded corners=1pt,
+                minimum width=22mm, minimum height=6mm, inner sep=0pt},
+  colhdr/.style={font=\footnotesize\bfseries, text=black!75},
+  rowhdr/.style={font=\footnotesize\bfseries, text=black!75},
+  axtitle/.style={font=\footnotesize, text=black!65},
+  badge/.style={circle, fill=#1, text=white, font=\scriptsize\bfseries,
+                minimum size=4.2mm, inner sep=0pt},
+  qbox/.style={draw=#1, line width=1.1pt, fill=white, rounded corners=2pt,
+               font=\footnotesize, inner sep=2.2mm, anchor=north},
+}
+\newcommand{\qtext}[2]{\parbox[t][11mm][t]{44mm}{\raggedright\textbf{#1}\\[0.4ex]#2}}
+
+\begin{document}
+\begin{tikzpicture}
+
+% =============== 1. Data ===============
+\node[store] (pool)  at (18,-3)  {23,694 TGLF runs\\first discharge\\(teams A and B)};
+\node[proc]  (split) at (55,-3)  {70/15/15 split;\\Stage 5 cases keep\\their partition};
+\node[data]  (train) at (94,-3)  {Training\\16,586};
+\node[data]  (val)   at (121,-3) {Validation\\3,554};
+\node[data]  (test)  at (148,-3) {Test\\3,554};
+\draw[arr] (pool) -- (split);
+\draw[arr] (split) -- (train);
+\draw[arr] (split.north) -- ++(0,4) -| (val.north);
+\draw[arr] (split.north) ++(0,4) -| (test.north);
+
+% =============== 2. Training grid ===============
+\def\cA{40}\def\cB{67}\def\cC{94}\def\cD{121}\def\cE{148}
+\def\rA{-38}\def\rB{-46}\def\rC{-54}\def\rD{-62}
+
+\node[axtitle] (coltitle) at (\cC,-23) {Training runs (nested random subsets)};
+\draw[axis] (\cA-11,-25.5) -- (\cE+11,-25.5);
+\foreach \x/\lab in {\cA/{1,000}, \cB/{2,000}, \cC/{4,000}, \cD/{8,000}, \cE/{16,586}}
+  \node[colhdr] at (\x,-30) {\lab};
+\draw[arr] (train.south) -- (coltitle.north);
+
+\node[axtitle, rotate=90] at (5,{(\rA+\rD)/2}) {Hidden width};
+\draw[axis] (8.5,\rA+3) -- (8.5,\rD-3);
+\foreach \y/\lab in {\rA/{$\tfrac12\times$}, \rC/{$2\times$}, \rD/{$4\times$}}
+  \node[rowhdr] at (16,\y) {\lab};
+\node[rowhdr, align=center] at (16,\rB) {$1\times$\\[-0.6ex]{\scriptsize\mdseries Stage 5}};
+
+\foreach \x/\s/\t in {\cA/cell/3 draws, \cB/empty/, \cC/cell/3 draws, \cD/empty/, \cE/cell/1 draw}
+  \node[\s] at (\x,\rA) {\t};
+\foreach \x/\t in {\cA/3 draws, \cB/3 draws, \cC/3 draws, \cD/3 draws, \cE/1 draw}
+  \node[cell] at (\x,\rB) {\t};
+\foreach \x/\s/\t in {\cA/cell/3 draws, \cB/empty/, \cC/cell/3 draws, \cD/empty/, \cE/cell/1 draw}
+  \node[\s] at (\x,\rC) {\t};
+\foreach \x/\s/\t in {\cA/empty/, \cB/empty/, \cC/empty/, \cD/empty/, \cE/valcell/{1 draw, val.\ only}}
+  \node[\s] at (\x,\rD) {\t};
+
+% A: Stage 5 width at every size; B: sizes trained at every width; C: full-size Stage 5 model
+\foreach \x in {\cA,\cC,\cE}
+  \draw[oiOrange, line width=1.1pt, rounded corners=2pt] (\x-12.4,\rA+4.2) rectangle (\x+12.4,\rD-4.2);
+\draw[oiBlue, line width=1.1pt, rounded corners=2pt] (\cA-11.8,\rB+3.6) rectangle (\cE+11.8,\rB-3.6);
+\draw[oiPurple, line width=1.4pt, rounded corners=2pt] (\cE-11.1,\rB+3) rectangle (\cE+11.1,\rB-3);
+\node[badge=oiOrange] at (\cA-12.4,\rA+4.2) {B};
+\node[badge=oiBlue]   at (\cA-11.8,\rB) {A};
+\node[badge=oiPurple] at (\cE+11.1,\rB+3) {C};
+
+% =============== 3. What each part answers ===============
+\def\qy{-79}
+\node[qbox=oiOrange] (qa) at (83,\qy)
+  {\qtext{How wide a network?}{Compare widths at 1,000, 4,000 and 16,586 runs on validation.}};
+\node[qbox=oiBlue] (qb) at (29,\qy)
+  {\qtext{How many runs?}{Score the $1\times$ row on test and intermediate radii; fit \mbox{RMSE $\propto n^{-b}$}.}};
+\node[qbox=oiPurple] (qc) at (137,\qy)
+  {\qtext{Is the error small?}{Compare the full-size model with TGLF at other \texttt{NBASIS} settings.}};
+\node[badge=oiOrange] at (qa.north west) {B};
+\node[badge=oiBlue]   at (qb.north west) {A};
+\node[badge=oiPurple] at (qc.north west) {C};
+
+% =============== Lanes ===============
+\begin{scope}[on background layer]
+  \node[lane, fit={(2,9) (161,-10)}] (L1) {};
+  \node[lanetitle] at (L1.north west) {1. Data};
+  \node[lane, fit={(2,-15) (161,-67)}] (L2) {};
+  \node[lanetitle] (L2t) at (L2.north west) {2. Training grid};
+  \node[font=\footnotesize, text=black!55, anchor=base west] at ([xshift=1mm]L2t.base east)
+    {cell = one ensemble per flux};
+  \node[lane, fit={(2,-72) (161,-96)}] (L3) {};
+  \node[lanetitle] at (L3.north west) {3. What each part answers};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
