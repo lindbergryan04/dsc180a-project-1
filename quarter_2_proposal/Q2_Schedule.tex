@@ -61,49 +61,49 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             Winter break &
             Each workstream's code runs on the 43 SAT3 cases; DIII-D archive access confirmed. &
             \cD Archive access from Emily Belli; inventory of what each case folder holds; check whether our SAT3 CGYRO reader works on these files. &
-            \cD CGYRO-to-TGLF input conversion (tool agreed by the group) and DSMLP run scripts, checked against the mentors' SAT3 inputs; TGLF versions recorded; inventory of the bulk TGLF set. &
-            \cM Correction training code on the SAT3 cases: Quarter~1 per-flux ensemble, additive scale, fixed $\alpha_c$. &
+            \cD CGYRO-to-TGLF input conversion (tool agreed by the group) and DSMLP run scripts, checked on the mentors' SAT3 inputs; bulk TGLF set audited: sampled feature ranges, geometry coverage, and compatibility with the CGYRO cases. &
+            \cM Correction training code on the SAT3 cases: a basic neural correction, additive scale, fixed $\alpha_c$. &
             \cE Evaluation code adapted from Quarter~1: grouped splits, per-flux metrics, group bootstrap; uncorrected TGLF scored on the SAT3 cases.
             \rowsep
             %
             Week 1 &
             Matched DIII-D dataset v1, with group IDs and a locked test set. &
             \cD Audit of every DIII-D case (inputs, geometry, normalization); CGYRO fluxes extracted; SAT3 duplicates removed; matched table v1 with a reason for each exclusion. &
-            \cD TGLF runs on every CGYRO input deck; hand-picked spectral features, plus code that fits principal components inside each training fold. &
+            \cD TGLF runs on every CGYRO input deck; hand-picked spectral features, plus code that fits principal components on training data only. &
             \cM $\operatorname{arcsinh}$ and log-ratio scales and spectral-feature inputs added; each scale checked on the SAT3 cases. &
-            \cE Group IDs by discharge and scan, SAT3 groups included; after the audit, final test groups locked and cross-validation folds shared by every model.
+            \cE Group IDs by discharge and scan, SAT3 groups included; after the audit, test groups and validation split locked and shared by every model.
             \rowsep
             %
             Week 2 &
-            First validation results for the correction and both baselines; end-of-Week-2 review. &
+            First validation results for the correction, TGLF, and the CGYRO-only ensemble; end-of-Week-2 review. &
             \cD Quality checks: run convergence, averaging uncertainty, nonpositive heat fluxes, and $\Gamma_e$ signs; dataset v2 with documentation of sources, versions, and exclusions. &
             \cM Surrogate trained on the bulk set and frozen; its error on held-out TGLF runs; its outputs for every CGYRO case. &
-            \cM First DIII-D correction results on the shared folds, per flux: the default configuration without the surrogate embedding, which is added in Week~3. &
-            \cE TGLF's error against CGYRO per flux and group, test groups excluded; CGYRO-only ensemble on the same folds; Week~2 review.
+            \cM First DIII-D correction results on the validation split, per flux, with the default configuration (Section~6). &
+            \cE TGLF's error against CGYRO per flux and group, test groups excluded; CGYRO-only ensemble on the same split; Week~2 review.
             \rowsep
             %
             Week 3 &
             Stage~1 design comparisons, with repeated seeds. &
             \cD Where TGLF departs from CGYRO, test groups excluded: error by flux, input range, and dominant instability. &
-            \cM Surrogate-only variant: the surrogate in place of TGLF, with a correction retrained on CGYRO minus the surrogate (no spectral features); time per prediction. &
-            \cM Stage~1 comparisons (Table~2): shared vs.\ per-flux model, width and ensemble size, spectral-feature options, correction scale and $F_0$; surrogate embedding added to the default. &
-            \cE Validation scores for every Stage~1 run, per flux, with fold-to-fold spread; input coverage and in-range or out-of-range labels.
+            \cM Surrogate-only variant (A3) built: $S_\phi(x)$ in place of $T(x)$, so no physics code runs. &
+            \cM Stage~1 comparisons (Table~2): shared vs.\ per-flux model, width, weight decay, and ensemble size; spectral-feature options without the learned encoder; correction scale and $F_0$. &
+            \cE Validation scores for every Stage~1 run, per flux, with spread across repeated seeds; coverage of the CGYRO inputs by the training cases and by the bulk TGLF set; in-range or out-of-range labels.
             \rowsep
             %
             Week 4 &
             Stage~1 frozen; direction chosen by mid-week. &
             \cW Website skeleton (context, data, and pipeline pages); first draft of the paper's data section. &
             \cM Question~2 (A4): whether the surrogate's interval width and its disagreement with TGLF track TGLF's error against CGYRO; rank correlations per flux. &
-            \cM Interval coverage check; one fixed $\alpha_c$ per flux fit on validation folds; Stage~1 configuration frozen by mid-week. &
-            \cE Mid-week decision memo: does the frozen correction beat uncorrected TGLF by the Section~8 criterion? CGYRO-only ensemble shown for reference.
+            \cM Interval coverage check; one fixed $\alpha_c$ per flux fit on the validation split; Stage~1 configuration frozen by mid-week. &
+            \cE Mid-week decision memo: which fluxes the frozen correction improves by the Section~8 criterion across seeds ($\alpha_c=0$ for the rest); CGYRO-only ensemble for reference.
             \rowsep
             %
             Week 5 &
             Ablations done; every choice frozen before the test set opens. &
             \cW Data figures for the paper and poster: dataset summary, coverage, and the TGLF--CGYRO gap. &
-            \cM Input ablation (A2): what TGLF fluxes, spectral features, and the surrogate embedding each add. &
-            \cM Data-amount runs (A6): the correction retrained on 25--100\% of the training groups, several draws per size. &
-            \cE Baseline comparison and transfer breakdown on validation folds; record of frozen choices.
+            \cM Input ablation (A2): what TGLF fluxes, spectral features, and the surrogate embedding each add; A3 rerun with the frozen settings. &
+            \cM Data-amount runs (A6): the correction retrained on 25--100\% of the training cases, several draws per size. &
+            \cE Baselines (A1, all four variants) and transfer breakdown (A7) on the validation split; record of frozen choices.
             \rowsep
             %
             Week 6 &
@@ -111,7 +111,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \cW Website updated with the main results; data pipeline rerun from a fresh clone. &
             \cM Data-need map (A8): spread vs.\ validation error; regions ranked by spread. Surrogate and ablation figures. &
             \cM Learning curve and correction figures from Joseph's Week~6 test tables; methods section draft. &
-            \cE One-time test scoring with bootstrap intervals; results tables.
+            \cE One-time test scoring of every Table~3 variant (A1--A4, A6--A8), with group-bootstrap intervals and repeated seeds; results tables.
             \rowsep
             %
             Week 7 &
@@ -123,7 +123,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \rowsep
             %
             Weeks 8--10 &
-            Final paper, poster, website, and code; remaining time absorbs setbacks. &
+            Final paper, poster, website, and code; slack for setbacks. &
             \cW Website finished and linked from the repository. &
             \cW Poster for the end-of-quarter showcase. &
             \cW Paper revised from mentor and TA comments. &
@@ -143,13 +143,13 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \textbf{Workstream} & \textbf{People} & \textbf{Delivers} & \textbf{Hands off} \\
             \midrule
             \cD Data & Aryan (lead, through Week~3); Sweekrit (TGLF runs and features, through Week~1) &
-            The matched TGLF--CGYRO table for the DIII-D and SAT3 cases, with exclusion reasons, CGYRO averaging uncertainty, spectral features, and an inventory of the bulk TGLF set. &
+            The matched TGLF--CGYRO table for the DIII-D and SAT3 cases, with exclusion reasons, CGYRO averaging uncertainty, spectral features, and an audit of the bulk TGLF set. &
             Table v1 at the end of Week~1; v2 in Week~2. \rowsep
             \cM Models & Ryan (lead: the correction); Sweekrit (surrogate, ablations, and the data-need map, from Week~2) &
-            The TGLF-plus-correction model selected on validation folds; the surrogate, its signals, and the surrogate-only variant; the input and data-amount ablations; the data-need map ranking input regions by ensemble spread. &
+            The TGLF-plus-correction model selected on the validation split; the surrogate, its signals, and the surrogate-only variant; the input and data-amount ablations; the data-need map ranking input regions by ensemble spread. &
             Validation predictions to Evaluation each week; Stage~1 frozen by mid-Week~4; all choices frozen by the end of Week~5. \rowsep
             \cE Evaluation & Joseph (lead) &
-            Shared folds and metrics; TGLF's error against CGYRO, the bar to beat; the CGYRO-only ensemble; the Week~2 review and the mid-Week~4 decision; the one-time test scoring. &
+            Shared splits and metrics; TGLF's error against CGYRO, the bar to beat; the CGYRO-only ensemble; the Week~2 review and the mid-Week~4 decision; the one-time test scoring. &
             Decision by mid-Week~4; results tables in Week~6. \rowsep
             \cW Writing and website & Aryan coordinates from Week~4; each owner drafts their own sections &
             Website, paper draft, and poster. &
@@ -160,7 +160,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
 
 \textbf{Reviews.} Aryan and Sweekrit review each other's data code. Ryan and Joseph review each other's models: the correction and the CGYRO-only ensemble are the two options at the mid-Week~4 decision, so each is checked by the other's owner.
 
-\textbf{Stretch goal.} If the core is on schedule at the end of Week~7, Weeks 8--10 also cover about 10 new CGYRO runs in the region the data-need map ranks highest, subject to a compute allocation confirmed with the mentors: half are added to training and half held out, and the correction's error on the held-out runs is compared before and after retraining (proposal Section~9).
+\textbf{Stretch goals.} If the core finishes on schedule, the group adds the optional design choices in proposal Section~9: the learned spectral encoder, surrogate fine-tuning, the other interval methods, and a learned $\alpha_c$; otherwise $\alpha_c$ stays fixed per flux. If the core is on schedule at the end of Week~7, Weeks 8--10 also cover about 10 new CGYRO runs in the region the data-need map ranks highest, subject to a compute allocation confirmed with the mentors. Sweekrit selects the inputs and submits the runs, Ryan retrains the correction with half of them, and Joseph compares its error on the other half before and after retraining, alongside uncorrected TGLF (proposal Section~9).
 
 \textbf{If the group switches to the direct-CGYRO alternative.} If the mid-Week~4 decision favors direct CGYRO training with selective TGLF supplementation (proposal Section~8), these cells replace Week~4 from mid-week and Week~5. The correction comparisons already finished stay in the report, and Weeks 6--7 keep their deliverables, applied to the selected models.
 
@@ -173,8 +173,8 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             Week 4 \newline {\normalfont\itshape second half} &
             \cD Checks of regions that are well covered but poorly predicted: inputs, normalization, and averaging. &
             \cM Batch selector that draws bulk-set TGLF cases near the candidate regions, plus equal-size random batches. &
-            \cM Weighted-loss training on the CGYRO-only ensemble, $\mathcal L=\overline{\mathcal L}_{\mathrm{CGYRO}}+\lambda\,\overline{\mathcal L}_{\mathrm{TGLF}}$; $\lambda$ and batch size tuned on validation folds. &
-            \cE Candidate regions: sparse in the CGYRO training data and poorly predicted on validation folds.
+            \cM Weighted-loss training on the CGYRO-only ensemble, $\mathcal L=\overline{\mathcal L}_{\mathrm{CGYRO}}+\lambda\,\overline{\mathcal L}_{\mathrm{TGLF}}$; $\lambda$ and batch size tuned on the validation split. &
+            \cE Candidate regions: sparse in the CGYRO training data and poorly predicted on the validation split.
             \rowsep
             Week 5 &
             \cW Data figures for the paper and poster (unchanged). &

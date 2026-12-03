@@ -377,13 +377,14 @@ Experiments run in two stages on fixed, grouped train, validation, and test spli
             \toprule
             \textbf{Period} & \textbf{Milestone} \\
             \midrule
-            Winter break & Prepare the TGLF and CGYRO data, and build the initial model and functions: the TGLF surrogate, a basic neural correction, and a final prediction using the additive scale. \\[3pt]
-            Weeks 1--2 & Validate the workflow, collect initial grouped CGYRO validation results, and run Stage~1 design selection. Conduct the preliminary review at the end of Week~2. \\[3pt]
-            Week 3 & Resolve the remaining correction comparisons using validation data and repeated seeds. \\[3pt]
-            Week 4 & Determine the final direction by mid-week. If continuing, start the correction ablations; if switching, begin the CGYRO-only ensemble and coverage audit. \\[3pt]
+            Winter break & Confirm access to the DIII-D archive, write the scripts that run TGLF on CGYRO input decks, and confirm access to bulk TGLF set from Group B, or generate data ourselves. Build the correction and evaluation code on the 43 SAT3 cases: a basic neural correction on the additive scale, scored against uncorrected TGLF. \\[3pt]
+            Weeks 1--2 & Build the matched DIII-D dataset and lock the test groups. Train the surrogate on the bulk set; collect the first grouped CGYRO validation results for the default correction, uncorrected TGLF, and the CGYRO-only ensemble; and conduct the review at the end of Week~2. \\[3pt]
+            Week 3 & Run the Stage~1 design comparisons on validation data with repeated seeds, and build the surrogate-only variant. \\[3pt]
+            Week 4 & Freeze the Stage~1 configuration and determine the final direction by mid-week. If continuing, start the correction ablations; if switching, begin TGLF supplementation of the CGYRO-only ensemble built in Week~2, starting with the coverage audit. \\[3pt]
             Week 5 & Pursue the selected direction: correction ablations, or small-batch TGLF supplementation with validation after each addition. Freeze model choices before opening the CGYRO test set. \\[3pt]
-            Weeks 6--7 & Analyze results: collect the results of all runs, compute correlations, build the data-need map, and draw conclusions. \\[3pt]
-            Weeks 8--10 & Reserved for writing a paper draft and cleaning up the code so it is reproducible. If the core is done, run the stretch CGYRO cases in the top-ranked region. \\
+            Week 6 & Score the test set once: every ablation in Table~\ref{tab:ablations}, with group-bootstrap intervals. Build the data-need map and draw conclusions. \\[3pt]
+            Week 7 & Write a full first draft of the paper, and rerun the code from a fresh clone. \\[3pt]
+            Weeks 8--10 & Revise the paper from mentor and TA comments, and finish the poster, website, and code. If the core is done, run the stretch CGYRO cases in the top-ranked region. \\
             \bottomrule
       \end{tabular}
 \end{table}
