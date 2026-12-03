@@ -99,6 +99,10 @@ notebooks/**/original_data/
 # Figure generation intermediates (keep each figure's .tex, .pdf, and .png)
 # ---------------------------------------------------------------------------
 quarter_2_proposal/figures/*_review.json
+# Q1 report diagrams: only the .tex source and the .pdf the report includes are kept;
+# the review logs and .png previews from the render loop are local.
+quarter_1_report/final_figures/*_review.json
+quarter_1_report/final_figures/*.png
 
 # Local review notes for the Q2 proposal (not shared)
 quarter_2_proposal/PROPOSAL_EDITS.md

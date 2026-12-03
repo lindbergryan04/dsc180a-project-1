@@ -7,18 +7,29 @@
 \IfFontExistsTF{Fira Code}{}{%
   \defaultfontfeatures[Fira Code]{UprightFont=lmmono10-regular.otf}}
 \usepackage{style/dsc180reportstyle} % import dsc180reportstyle.sty
-% Bold "Figure N" / "Table N" labels and smaller caption text, set apart from body text.
+% Diagram labels use the sans-serif face of the plots (Arial when installed), so figure text
+% reads apart from the serif body text.
+\IfFontExistsTF{Arial}{\setsansfont{Arial}[Scale=MatchLowercase]}{}
+% Captions keep the body font but are smaller and indented, with a bold "Figure N" label.
 \usepackage{caption}
-\captionsetup{font=small, labelfont=bf, labelsep=period}
+\captionsetup{font=footnotesize, labelfont=bf, labelsep=period, margin=1.5em}
+% Paragraph headings stand on their own line instead of running into the text.
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {2.2ex \@plus .6ex \@minus .2ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\captionsetup[figure]{skip=8pt}
+\captionsetup[table]{skip=6pt}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 % Figure palette (quarter_1_report/make_figures.py): blue subject, gray reference, warm-gray band.
 \definecolor{FigBlue}{HTML}{2A78D6}
 \definecolor{FigBand}{HTML}{F0EFEC}
 \definecolor{FigAxis}{HTML}{C3C2B7}
-\setlength{\textfloatsep}{16pt plus 2pt minus 4pt}
-\setlength{\floatsep}{12pt plus 2pt minus 2pt}
-\setlength{\intextsep}{14pt plus 2pt minus 4pt}
+% Wider gaps between floats and body text, and between stacked floats.
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{22pt plus 4pt minus 2pt}
+\setlength{\intextsep}{22pt plus 4pt minus 4pt}
 \raggedbottom
 % Let text pages hold more floats, and start float-only pages at the top.
 \renewcommand{\topfraction}{0.9}
@@ -82,7 +93,35 @@
 
 % The contents do not fit under this abstract, so they get their own page.
 \clearpage
-\maketoc
+% The course \maketoc lists sections only; this version also lists subsections and,
+% for the Results, sub-subsections. The lengths
+% and \DotsAndPage are defined here because the appendix contents use them.
+\newlength{\npageW}
+\settowidth{\npageW}{9}
+\newlength{\subnumberW}
+\settowidth{\subnumberW}{99.9}
+\newcommand*{\DotsAndPage}{\nobreak\leaders\hbox{\normalsize\hbox to 1.75ex {\hss.\hss}}%
+  \hfill\nobreak\rlap{\makebox[\npageW]{\etocpage}}\par}
+% One style for every contents list (main and appendix): sections at normal size,
+% subsections small, sub-subsections footnote size, no paragraph spacing between entries.
+\newcommand{\ReportTocStyle}{%
+  \setlength{\parskip}{0pt plus 1pt}%
+  \etocsettocstyle{\medskip}{\bigskip}%
+  \etocsetstyle{section}{}{\normalfont\normalsize\setlength{\leftskip}{0pt}\addvspace{0.5ex}\noindent}
+    {\hspace{0.5in}\llap{\makebox[\subnumberW][l]{\etocnumber}}\etocname\DotsAndPage}{}%
+  \etocsetstyle{subsection}{}{\normalfont\small\setlength{\leftskip}{0pt}\noindent}
+    {\hspace{0.85in}\llap{\makebox[\subnumberW][l]{\etocnumber}}\etocname\DotsAndPage}{}%
+  \etocsetstyle{subsubsection}{}{\normalfont\footnotesize\setlength{\leftskip}{0pt}\noindent}
+    {\hspace{1.3in}\llap{\makebox[0.42in][l]{\etocnumber}}\etocname\DotsAndPage}{}%
+}
+\begingroup
+% Depth 3 lists the question-style sub-subsections of the Results; the appendix keeps
+% depth 2 here because it has its own contents list.
+\etocsettocdepth{3}
+\etocsettagdepth{appendixpart}{subsection}
+\ReportTocStyle
+\localtableofcontents
+\endgroup
 \clearpage
 
 \section{Introduction}
@@ -120,19 +159,19 @@ previous one raised.
   \centering
   \begin{tikzpicture}[
       stage/.style={draw=FigAxis, rounded corners=2pt, fill=FigBand, align=left,
-        text width=3.35cm, minimum height=1.55cm, inner sep=4pt, font=\scriptsize,
+        text width=3.35cm, minimum height=1.55cm, inner sep=4pt, font=\sffamily\scriptsize,
         execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
       side/.style={stage, fill=white, dashed},
       arr/.style={-{Stealth[length=4pt]}, FigBlue, line width=0.7pt},
       node distance=0.32cm and 0.38cm]
-    \node[stage] (s1) {\textbf{1. Starter scans}\\43 SAT3 cases\\How do the fluxes depend on the inputs?};
-    \node[stage, right=of s1] (s2) {\textbf{2. Generic surrogate}\\\texttt{scan\_db}, 5,000 runs\\Can an ensemble reproduce TGLF?};
-    \node[stage, right=of s2] (s3) {\textbf{3. Its limits}\\270 out-of-range, 300 DIII-D runs\\Where does it fail?};
-    \node[stage, right=of s3] (s4) {\textbf{4. DIII-D database}\\Shot 128913, 13 radii\\Build data for one plasma};
-    \node[stage, below=of s4] (s5) {\textbf{5. Specialists, error bars}\\7,331 runs\\Do per-flux models and intervals hold up?};
-    \node[stage, left=of s5] (s6) {\textbf{6. Data and capacity}\\23,694 runs\\How many runs, how wide a network?};
-    \node[stage, left=of s6] (s7) {\textbf{7. Second discharge}\\Shot 193870\\Does it transfer? What fixes it?};
-    \node[side, left=of s7] (cg) {\textbf{CGYRO check}\\43 SAT3 cases\\Is surrogate error small next to TGLF's?};
+    \node[stage] (s1) {\textbf{1. Starter scans}\\43 SAT3 cases\\How do the fluxes depend on the inputs?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-generic} \textperiodcentered\ Results \S\ref{sec:res-g13}}};
+    \node[stage, right=of s1] (s2) {\textbf{2. Generic surrogate}\\\texttt{scan\_db}, 5,000 runs\\Can an ensemble reproduce TGLF?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-generic} \textperiodcentered\ Results \S\ref{sec:res-g13}}};
+    \node[stage, right=of s2] (s3) {\textbf{3. Its limits}\\270 out-of-range, 300 DIII-D runs\\Where does it fail?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-generic} \textperiodcentered\ Results \S\ref{sec:res-g13}}};
+    \node[stage, right=of s3] (s4) {\textbf{4. DIII-D database}\\First discharge, 13 radii\\Build data for one plasma\\[1pt]\textcolor{FigBlue}{Data \S\ref{sec:data} \textperiodcentered\ Methods \S\ref{sec:meth-specialists}}};
+    \node[stage, below=of s4] (s5) {\textbf{5. Per-flux + error bars}\\7,331 runs\\Do per-flux models and intervals hold up?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-specialists} \textperiodcentered\ Results \S\ref{sec:res-g45}}};
+    \node[stage, left=of s5] (s6) {\textbf{6. Data and capacity}\\23,694 runs\\How many runs, how wide a network?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-data} \textperiodcentered\ Results \S\ref{sec:res-g6}}};
+    \node[stage, left=of s6] (s7) {\textbf{7. Second discharge}\\A second DIII-D discharge\\Does it transfer? What fixes it?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-transfer} \textperiodcentered\ Results \S\ref{sec:res-transfer}}};
+    \node[side, left=of s7] (cg) {\textbf{CGYRO check}\\43 SAT3 cases\\Is surrogate error small next to TGLF's?\\[1pt]\textcolor{FigBlue}{Methods \S\ref{sec:meth-cgyro} \textperiodcentered\ Results \S\ref{sec:res-cgyro}}};
     \draw[arr] (s1) -- (s2);
     \draw[arr] (s2) -- (s3);
     \draw[arr] (s3) -- (s4);
@@ -144,45 +183,97 @@ previous one raised.
   \caption{The seven stages of the project and the CGYRO check. Each box gives the data
     used and the question asked. Stages 1--3 use course datasets; stages 4--7 use TGLF
     runs for DIII-D plasmas generated by our team and by a second course team, team B
-    (Section~\ref{sec:data}).}
+    (Section~\ref{sec:data}). The blue line in each box gives the sections that describe and
+    report that stage.}
   \label{fig:pipeline}
 \end{figure}
 
 \subsection{Summary of findings}
 
 \begin{itemize}
-  \item A five-network ensemble reproduces TGLF on the generic \texttt{scan\_db} scan
-        (test $R^2$ 0.96--0.98), but its error grew in 25 of 27 out-of-range tests and it
-        overpredicted DIII-D particle flux by a factor of 2.1 (Sections~\ref{sec:res-generic}
-        and~\ref{sec:res-limits}).
-  \item For DIII-D shot 128913, a separate ensemble for each flux lowered test RMSE by
-        6.8\%, 13.2\%, and 22.0\% for $Q_e$, $Q_i$, and $\Gamma_e$ relative to the joint
-        baseline. Most of that gain came from training each flux separately; the
-        architecture search added 0.7--3.9\% (Section~\ref{sec:res-specialists}).
-  \item Validation-calibrated 90\% intervals are accurate where the test data resemble
-        the validation data and too narrow between the training radii
+  \item \textbf{A surrogate trained on a broad synthetic scan matches TGLF inside that scan.}
+        On held-out cases it explains 96--98\% of the variation in TGLF's fluxes
+        ($R^2 = 0.96$--$0.98$). Outside the scan's ranges its error grew in 25 of 27 tests,
+        and on a real DIII-D plasma it predicted particle flux 2.1 times too high
+        (Sections~\ref{sec:res-generic}--\ref{sec:res-limits}).
+  \item \textbf{One network per flux beats one network for all three.} On one DIII-D
+        discharge, separate networks cut test error by 7--22\%. Most of the gain came from
+        splitting the fluxes, not from tuning each network (Section~\ref{sec:res-specialists}).
+  \item \textbf{The error bars hold only for cases like the calibration data.} The 90\%
+        intervals contained TGLF's answer about 90\% of the time at the radii in the training
+        data, but as little as 37\% of the time at one radius between them
         (Section~\ref{sec:res-intervals}).
-  \item More runs at the same 13 radii reduce error at those radii, not between them.
-        The surrogate's error is already below the change in TGLF's fluxes when
-        \texttt{NBASIS} is raised from 12/12 to 16/16 (Section~\ref{sec:res-data}).
-  \item Models trained on one discharge failed on a second one with different geometry.
-        Covering the second discharge's inputs and adding the safety factor and magnetic
-        shear as inputs restored $R^2$ of 0.58--0.69 on its profile
+  \item \textbf{More training data helps only where data already exist.} The training runs
+        come from 13 radii, positions between the plasma's center and edge. Doubling the runs
+        at those radii lowered error at those same radii, but barely changed it at new radii
+        halfway between them. The surrogate already agrees
+        with TGLF more closely than TGLF agrees with itself at a finer numerical resolution
+        (Section~\ref{sec:res-data}).
+  \item \textbf{Models built for one plasma failed on a second plasma with a different
+        magnetic geometry}, doing worse than simply predicting the average ($R^2 < 0$).
+        Retraining on data that covers the second plasma's inputs, with the safety factor and
+        magnetic shear as extra inputs, raised $R^2$ to 0.58--0.69
         (Section~\ref{sec:res-transfer}).
-  \item On 43 cases, the surrogate's RMSE against TGLF is 3--8 times smaller than TGLF's
-        RMSE against nonlinear CGYRO (Section~\ref{sec:res-cgyro}).
+  \item \textbf{The surrogate's error is small next to TGLF's own error.} On 43 cases that
+        also have high-fidelity CGYRO simulations, the surrogate's error against TGLF was 3--8
+        times smaller than TGLF's error against CGYRO (Section~\ref{sec:res-cgyro}).
 \end{itemize}
 
 Section~\ref{sec:background} reviews related work, Section~\ref{sec:data} describes the
 data, Section~\ref{sec:methods} the methods, and Section~\ref{sec:results} the results.
 Section~\ref{sec:discussion} discusses what the results imply and their limits.
-Appendix~\ref{app:other} reports approaches we explored but did not carry forward, and
-Appendix~\ref{app:repro} explains how to reproduce the results.
+The appendix follows the same order: it lists the model inputs, the side studies, and the
+approaches we did not carry forward, and Appendix~\ref{app:repro} explains how to reproduce
+the results.
+
+\subsection{Key terms}
+\label{sec:terms}
+
+Table~\ref{tab:terms} defines the terms the rest of the report uses without further
+explanation.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.24\linewidth}
+                  >{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
+    \toprule
+    Tokamak & A doughnut-shaped device that holds a hot plasma in place with magnetic fields.
+      DIII-D, in San Diego, is one. \\
+    Discharge (shot) & One plasma pulse in a tokamak, a few seconds long. DIII-D numbers each
+      one. The \emph{first discharge} is DIII-D shot 128913; the \emph{second discharge} is
+      shot 193870. \\
+    Flux ($Q_i$, $Q_e$, $\Gamma_e$) & How fast turbulence carries ion heat, electron heat,
+      and electrons out of the plasma. These are the three outputs we predict. \\
+    Gyro-Bohm units & The normalized units in which the codes report fluxes
+      (Section~\ref{sec:intro}). \\
+    Radius $r/a$ & Position across the plasma, from 0 at the center to 1 at the edge. \\
+    Safety factor $q$, triangularity & Geometry quantities: $q$ measures how tightly the
+      magnetic field lines twist, and triangularity sets the shape of the plasma
+      cross-section. Both vary with radius and differ between discharges. \\
+    Profile point & A TGLF run at the measured conditions of one discharge at one radius. \\
+    TGLF & A fast, reduced (\emph{quasilinear}) turbulence model. It produces almost all of our training labels. \\
+    CGYRO & A slow, detailed turbulence simulation, used as the reference for TGLF. \\
+    Surrogate & A neural network trained to reproduce TGLF's outputs in about a millisecond. \\
+    Ensemble & Several independently trained networks; the prediction is their average and
+      their spread signals uncertainty. \\
+    Per-flux network (specialist) & A network that predicts one flux, as opposed to a joint
+      network that predicts all three. \\
+    90\% interval & An error bar scaled on validation data so that it should contain TGLF's
+      answer 90\% of the time (Section~\ref{sec:meth-intervals}). \\
+    \texttt{NBASIS} & A TGLF resolution setting; our training labels use 12/12. \\
+    Stage & One of the seven steps of the project (Figure~\ref{fig:pipeline}). \\
+    \bottomrule
+  \end{tabular}
+  \caption{Key terms.}
+  \label{tab:terms}
+\end{table}
 
 \section{Background and Related Work}
 \label{sec:background}
 
-\paragraph{TGLF and CGYRO.} TGLF \citep{staebler2007} solves a reduced set of
+\paragraph{TGLF and CGYRO} TGLF \citep{staebler2007} solves a reduced set of
 gyrofluid equations for the linear eigenmodes at each binormal wavenumber $k_y$ and turns
 their growth rates into fluxes with a saturation rule. The second saturation rule, SAT2
 \citep{staebler2021}, was fitted to nonlinear CGYRO simulations, and all TGLF runs in this
@@ -192,7 +283,7 @@ CGYRO simulations, including hydrogen, deuterium, and tritium versions of the sa
 to build a third rule, SAT3, aimed at the isotope dependence of transport. Our starter
 dataset is the course's version of those 43 cases, with TGLF-SAT2 runs added.
 
-\paragraph{Neural network surrogates.} \citet{meneghini2017} built neural network
+\paragraph{Neural network surrogates} \citet{meneghini2017} built neural network
 surrogates for TGLF and for the pedestal model EPED1 and used them in coupled core and
 pedestal simulations; their TGLF surrogate averaged 32 independently trained networks with
 one hidden layer of 60 units. \citet{vandeplassche2020} trained QLKNN, a surrogate for the
@@ -204,7 +295,7 @@ QuaLiKiz runs to add to a training set. These works train on databases spanning 
 discharges or broad scans; we study what happens when a surrogate is built around one
 discharge and then moved to another.
 
-\paragraph{Uncertainty.} Averaging independently initialized networks reduces error
+\paragraph{Uncertainty} Averaging independently initialized networks reduces error
 and gives a spread that often grows away from the training data
 \citep{lakshminarayanan2017}. That spread is not a calibrated interval by itself. Split
 conformal prediction \citep{lei2018} rescales it using held-out residuals so that, for new
@@ -220,7 +311,7 @@ units unless the table says otherwise. Each TGLF case supplies its full input li
 flux file with particle, heat, momentum, and energy-exchange blocks for each species; we
 read the species from their charges rather than assuming an order.
 
-\paragraph{Course datasets.} The 43 starter cases are controlled scans around a reference
+\paragraph{Course datasets} The 43 starter cases are controlled scans around a reference
 plasma, labeled by 26 letter groups; eight groups have complete hydrogen, deuterium, and
 tritium triplets. Some inputs change together; for example, the electron and ion
 temperature gradients are equal. \texttt{scan\_db} samples 11 inputs uniformly over fixed
@@ -228,22 +319,27 @@ ranges (collision frequency on a logarithmic scale) around one reference case wi
 circular-like geometry. \texttt{scan\_db\_outside} contains nine groups of 30 cases that
 each push one input beyond its \texttt{scan\_db} range, and \texttt{data\_d3d} contains 300
 TGLF runs with inputs drawn within the measurement error bars of a DIII-D plasma at
-normalized minor radius $r/a=0.5$, where $r/a$ runs from 0 at the magnetic axis to 1 at
+normalized minor radius $r/a=0.5$; we call it the \emph{DIII-D test condition}. The radius $r/a$ runs from 0 at the magnetic axis to 1 at
 the plasma edge.
 
-\paragraph{DIII-D shot 128913.} The course supplied TGLF inputs for shot 128913 at 13
-radii from $r/a=0.20$ to $0.80$. Each of our four members generated 1,000 cases with a
-personal random seed. Each case starts from the supplied input at one radius and scales the
-electron and ion temperature gradients by independent factors in $[0.6,1.4]$, both density
-gradients by one shared factor in $[0.6,1.4]$, the ion-to-electron temperature ratio by a
-factor in $[0.75,1.25]$, and the collision frequency by a factor between 0.5 and 2 drawn
-uniformly in $\log_{10}$. Geometry and all other settings stay at the supplied values for
-that radius. Before generating cases we ran TGLF at the 13 supplied radii and matched all
-39 reference fluxes to three significant figures. The merged team table has 3,884 cases,
-because one export was missing 116 runs when we merged it. A second course team, which we
-call team B (our team is team A in Table~\ref{tab:data}), generated its own shot-128913
-database with the same recipe. In machine-learning terms, the six model inputs are the five varied quantities and
-$r/a$; the geometry inputs change only with radius, so $r/a$ stands in for them.
+\paragraph{First discharge (Stage 4)} A \emph{discharge}, or shot, is one plasma pulse in a
+tokamak, lasting a few seconds; DIII-D numbers each one. Our main data come from DIII-D shot
+128913, which we call the \emph{first discharge}. The course supplied TGLF inputs for it at 13
+radii from $r/a=0.20$ to $0.80$. Before generating cases we ran TGLF at those radii and
+matched all 39 reference fluxes to three significant figures. Each of our four members then
+generated 1,000 cases with a personal random seed. Each case starts from the supplied input
+at one radius and scales five quantities:
+\begin{itemize}
+  \item electron and ion temperature gradients: independent factors in $[0.6,1.4]$;
+  \item both density gradients: one shared factor in $[0.6,1.4]$;
+  \item ion-to-electron temperature ratio: a factor in $[0.75,1.25]$;
+  \item collision frequency: a factor from 0.5 to 2, uniform in $\log_{10}$.
+\end{itemize}
+Geometry and all other settings stay at the supplied values for that radius, so the six
+model inputs are the five varied quantities and $r/a$, which stands in for geometry. The
+merged team table has 3,884 cases, because one export was missing 116 runs when we merged
+it. A second course team, which we call team B (our team is team A in
+Table~\ref{tab:data}), generated its own first-discharge database with the same recipe.
 
 \begin{table}[tbp]
   \centering
@@ -258,20 +354,17 @@ $r/a$; the geometry inputs change only with radius, so $r/a$ stands in for them.
     \texttt{scan\_db\_outside} & Course & 270 & One input beyond its range & 3 \\
     \texttt{data\_d3d} & Course & 300 & DIII-D inputs within error bars & 3 \\
     \midrule
-    DIII-D \#128913, team A & Our team & 3,884 & 5 local inputs at 13 radii & 4--5 \\
-    DIII-D \#128913, team B & Team B & 3,500 & Same recipe & 5 \\
-    Cleaned \#128913 pool & Both teams & 23,694 & Same recipe, later release & 6 \\
+    First discharge, team A & Our team & 3,884 & 5 local inputs at 13 radii & 4--5 \\
+    First discharge, team B & Team B & 3,500 & Same recipe & 5 \\
+    Cleaned first-discharge pool & Both teams & 23,694 & Same recipe, later release & 6 \\
     Intermediate radii & Course, both & 1,438 & Profile and 5 inputs at 12 radii & 5--6 tests \\
-    DIII-D \#193870 & Course, team B & 530 & Profile and 5 inputs at 13 radii & 7 tests \\
-    Widened \#128913 database & Sweekrit & 8,000 & Wider ranges, plus $q$ and shear & 7 \\
+    Second discharge & Course, team B & 530 & Profile and 5 inputs at 13 radii & 7 tests \\
+    Widened first-discharge database & Sweekrit & 8,000 & Wider ranges, plus $q$ and shear & 7 \\
     \bottomrule
   \end{tabular}
   \caption{Datasets used in this report and the stage that uses each. The starter scans
-    come from \citet{dudding2022}. The intermediate radii, $r/a = 0.225, 0.275, \dots, 0.775$,
-    lie halfway between the 13 training radii; their 1,438 cases are 12 profile points from
-    the course, 240 varied cases from Ryan, and 1,186 from team B. The 530 shot-193870 cases
-    are 13 profile points and 517 varied cases. Counts are before quality checks
-    (Section~\ref{sec:methods}).}
+    come from \citet{dudding2022}; the held-out sets are described in the text. Counts are
+    before quality checks (Section~\ref{sec:methods}).}
   \label{tab:data}
 \end{table}
 
@@ -283,22 +376,23 @@ trained on \texttt{scan\_db} must extrapolate for most of this plasma.
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_coverage.pdf}
-  \caption{Inputs of the 3,884-case DIII-D \#128913 team database (blue) and the 5,000
+  \caption{Inputs of the 3,884-case first-discharge team database (blue) and the 5,000
     \texttt{scan\_db} cases (gray), as the percentage of each dataset in each bin. The
     shaded band is the \texttt{scan\_db} design range, and each panel gives the share of
     DIII-D cases outside it. Collision frequency uses a logarithmic axis.}
   \label{fig:coverage}
 \end{figure}
 
-\paragraph{Held-out sets.} The course supplied TGLF inputs and answers at 12 intermediate
-radii. Ryan generated 240 varied cases at those radii (20 per radius, seed 180501) and ran
-TGLF on them only after the Stage 5 forecasts for them had been frozen. Team B's later
+\paragraph{Held-out sets} The course supplied TGLF inputs and answers at 12 intermediate
+radii, $r/a = 0.225$, $0.275, \dots, 0.775$, halfway between the training radii. Ryan generated 240 varied cases at those radii (20 per radius) and ran
+TGLF on them only after the per-flux specialists' forecasts for them (Stage 5) had been frozen. Team B's later
 release adds 1,186 varied cases at the same radii, 385 cases rerun at two other TGLF
-resolutions, and 517 varied cases and 13 profile points for a second discharge, shot
-193870. All eight geometry inputs differ between the two shots at every radius; at
+resolutions, and 517 varied cases and 13 profile points for DIII-D shot 193870, which we call the
+\emph{second discharge}. All eight geometry inputs differ between the two discharges at every
+radius; at
 $r/a=0.80$, for example, the safety factor $q$ falls from 2.78 to 1.91 and the
-triangularity changes sign. Of the 517 shot-193870 cases, 457 also have at least one of the
-five varied inputs outside the shot-128913 factor ranges.
+triangularity changes sign. Of the 517 second-discharge cases, 457 also have at least one of the
+five varied inputs outside the first discharge's factor ranges.
 
 \section{Methods}
 \label{sec:methods}
@@ -306,68 +400,26 @@ five varied inputs outside the shot-128913 factor ranges.
 \subsection{Common protocol}
 \label{sec:protocol}
 
-Every experiment fixes its train, validation, and test membership before any model is
-trained, fits scalers and target transforms on training rows only, and selects
-architectures, stopping epochs, and finalists on validation data. Test data are scored only
-after those choices are frozen. Ensembles average their members after each member's
-inverse target transform, so the average is in gyro-Bohm units. Negative heat flux has no
-meaningful logarithm and appears in 4 of the 5,000 \texttt{scan\_db} runs and 53 of the
-7,384 Stage 5 DIII-D runs, so those runs are excluded and recorded; negative particle flux is physical and is kept with its sign. We report RMSE in
-gyro-Bohm units, $R^2$, and where outputs must share a scale, normalized RMSE (RMSE divided
-by the training standard deviation of that flux). Every reported metric compares a
-prediction with TGLF unless it names CGYRO.
-
-\subsection{Generic surrogate on \texttt{scan\_db} (Stages 2--3)}
-\label{sec:meth-generic}
-
-The \texttt{scan\_db} split is a fixed 70/15/15 random split (seed 42). Four runs with
-negative ion heat flux were removed after splitting, leaving 3,496 training, 750 validation,
-and 750 test cases. The 11 inputs are the two temperature gradients, the shared density
-gradient, the temperature ratio, safety factor, elongation, Shafranov shift, $r/a$, ion
-mass, $\log_{10}$ collision frequency, and magnetic shear
-$\hat{s} = q' (r/a)^2 / q^2$, reconstructed from the TGLF inputs. The heat fluxes are
-modeled as $\log_{10}Q$ and $\Gamma_e$ on its signed scale.
-
-Each network has layers 11--64--64--8--3 with GELU, GELU, and ReLU activations, chosen
-among four activation pairs by mean normalized validation RMSE (Appendix~\ref{app:activation}).
-Training uses AdamW with weight decay $10^{-4}$, batch size 256, 30 warmup epochs at
-learning rate 0.001, then up to 120 epochs at 0.003 with early stopping after 25 epochs
-without validation improvement. The ensemble averages five networks (seeds 42--46). We
-compared it with a training-mean predictor and a linear model on the same transformed
-targets. Appendix~\ref{app:family} compares random forests, gradient boosting, and single
-networks on the same data.
-
-For Stage 3 we used a 15-network version of the ensemble (seeds 42--56) with the interval
-method of Section~\ref{sec:meth-intervals}, and scored it without retraining on the nine
-out-of-range groups and on the 300 \texttt{data\_d3d} runs.
-
-\subsection{DIII-D specialists (Stage 5)}
-\label{sec:meth-specialists}
-
-Stage 5 combines both teams' shot-128913 databases. After removing 53 runs with negative
-heat flux, 7,331 runs remain, split 70/15/15 (seeds 180510 and 180511) with stratification
-by radius: 5,131 training, 1,100 validation, and 1,100 test cases. The six inputs are the
-five varied quantities and $r/a$.
-
-The question was whether one network predicting all three fluxes is worse than a separate
-network for each. A matched comparison needs the same search effort for both, so the search
-ran in stages. It started from four controls: the Stage 2 joint design (64--64--8 hidden
-units) and three copies of that design, each trained on one flux. Screening changed one setting at a time
-relative to the matching control: width, depth, bottleneck width, activations, and the
-transform of each input and target, 114 configurations in all. The best change in each of
-four groups (structure, activation, input transform, target transform) was then combined in
-all 16 ways for each output mode. The finalists were retrained with three fresh groups of
-five seeds and a longer budget of 600 main epochs, and the final choice used the mean
-validation score across those repeats. A joint network with about as many parameters as the three specialists
-together served as a capacity control. The search trained 194 five-network ensembles,
-970 networks in total.
-
-The selected specialists are 64--64--64 units with SiLU and a scaled $\log(1+Q/s)$ target
-for $Q_e$; 128--128--8 units with GELU and an untransformed target for $Q_i$; and
-64--64--64--8 units with SiLU and a Yeo--Johnson target for $\Gamma_e$. All three dropped
-the logarithm of collision frequency. Pooling the three trained repeats of each specialist
-gives 15 networks per flux, which we compared with one validation-selected five-network
-repeat.
+Every experiment follows the same steps, in this order:
+\begin{enumerate}
+  \item \textbf{Remove unusable runs.} Negative heat flux has no meaningful logarithm, so runs
+        with it are excluded and recorded: 4 of the 5,000 \texttt{scan\_db} runs (removed
+        after the split, Section~\ref{sec:meth-generic}) and 53 of the 7,384 Stage 5 DIII-D
+        runs. Negative particle flux is physical and is kept with its sign.
+  \item \textbf{Fix the split.} Training, validation, and test membership is set before any
+        model is trained.
+  \item \textbf{Fit preprocessing on training rows only.} Scalers and target transforms never
+        see validation or test data.
+  \item \textbf{Train and select on validation.} Architectures, stopping epochs, and finalists
+        are chosen by validation score.
+  \item \textbf{Average the ensemble.} Members are averaged after each member's inverse
+        target transform, so the average is in gyro-Bohm units.
+  \item \textbf{Score the test set once.} Test data are scored only after all choices are
+        frozen.
+  \item \textbf{Report.} We report RMSE in gyro-Bohm units, $R^2$, and where outputs must share
+        a scale, normalized RMSE (RMSE divided by the training standard deviation of that
+        flux). Every metric compares a prediction with TGLF unless it names CGYRO.
+\end{enumerate}
 
 \subsection{Prediction intervals}
 \label{sec:meth-intervals}
@@ -379,154 +431,383 @@ interval is
   \label{eq:interval}
 \end{equation}
 where $\sigma_{\text{train}}$ is the training standard deviation of that flux and the floor
-keeps the interval from collapsing when the members agree. The multiplier $q$ is the
-$\lceil 0.9(n+1) \rceil$-th smallest of the $n$ validation ratios
-$|y-\hat{y}|/\max(s, 0.01\,\sigma_{\text{train}})$, the split conformal rule of
-\citet{lei2018}. Validation cases get their own intervals from five-fold out-of-fold
-multipliers, and every other set uses the multiplier fitted on all of validation. For the
-240 varied cases at intermediate radii, the forecasts and intervals were written and
-hashed before TGLF was run on those inputs, so they are a prospective test. The Stage 3 and
-Stage 6 ensembles use the same interval form, with multipliers fitted on their own validation
+keeps the interval from collapsing when the members agree. The multiplier $q$ follows the
+split conformal rule of \citet{lei2018} in two steps:
+\begin{enumerate}
+  \item \textbf{Calibrate once, on validation.} For each of the $n$ validation cases, divide
+        the error by the floored spread, $r = |y-\hat{y}|/\max(s, 0.01\,\sigma_{\text{train}})$.
+        Set $q$ to the $\lceil 0.9(n+1) \rceil$-th smallest $r$.
+  \item \textbf{Predict.} For any other case, apply Equation~\ref{eq:interval} with that $q$.
+        Validation cases themselves use $q$ from five-fold out-of-fold splits.
+\end{enumerate}
+For the 240 varied cases at intermediate radii, the forecasts and intervals were written and
+hashed before TGLF was run on those inputs, so they are a prospective test. The generic ensemble (Stage 3) and the
+full-data ensembles (Stage 6) use the same interval form, with multipliers fitted on their own validation
 sets.
 
-\subsection{Data and capacity (Stage 6)}
+\subsection{Stages 1--3: Generic surrogate and its limits}
+\label{sec:meth-generic}
+
+Stage 1 examined the 43 starter scans: correlations among the fluxes and simple models (linear, splines, quadratic, random forest) fitted with one letter group held out at a time (Appendix~\ref{app:starter}). Stages 2 and 3 train and stress-test a generic surrogate on \texttt{scan\_db}.
+
+Table~\ref{tab:generic-setup} lists the setup of the generic surrogate. The split is a fixed
+random split; four runs with negative ion heat flux were removed after splitting. The 11
+inputs, with collision frequency on a $\log_{10}$ scale, are listed in
+Table~\ref{tab:inputs} (Appendix~\ref{app:inputs}). Each network uses one activation function for its two
+64-unit layers and another for its 8-unit layer. We tested four such pairs (GELU/ReLU,
+GELU/tanh, ReLU/tanh, ReLU/ReLU) and kept GELU/ReLU, which had the lowest mean normalized
+validation RMSE (Appendix~\ref{app:activation}). Appendix~\ref{app:family} compares random forests, gradient boosting, and single networks
+on the same data; Appendices~\ref{app:depth} and~\ref{app:gbdt} report a deeper network and
+boosted trees with their own intervals, which were not carried forward.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{@{}>{\bfseries}ll@{}}
+    \toprule
+    Split & 3,496 training / 750 validation / 750 test \\
+    Inputs & 11 local plasma parameters (Table~\ref{tab:inputs}) \\
+    Targets & $\log_{10} Q_i$, $\log_{10} Q_e$, $\Gamma_e$ (signed, untransformed) \\
+    Network & 11--64--64--8--3; GELU, GELU, ReLU \\
+    Optimizer & AdamW, weight decay $10^{-4}$, batch 256 \\
+    Schedule & 30 warmup epochs at learning rate 0.001, then up to 120 at 0.003 \\
+    Early stopping & after 25 epochs without validation improvement \\
+    Ensemble & 5 networks, averaged \\
+    Baselines & training mean; linear model \\
+    \bottomrule
+  \end{tabular}
+  \caption{Generic surrogate on \texttt{scan\_db} (Stage 2).}
+  \label{tab:generic-setup}
+\end{table}
+
+For Stage 3 we used a 15-network version of the ensemble with the interval
+method of Section~\ref{sec:meth-intervals}, and scored it without retraining on the nine
+out-of-range groups and on the 300 runs of the DIII-D test condition.
+
+Stage 3 also asks whether a surrogate can propagate measurement uncertainty. Sweekrit drew
+10,000 input sets uniformly within the test condition's measurement error bars ($\pm$10\%,
+except $\pm$20\% for collision frequency and $\pm$5\% for $q$) and predicted them with the
+quantile-regression ensemble (Appendix~\ref{app:quantile}). We measure flux uncertainty as
+half the 5--95\% range of the predicted flux, divided by its mean, and compare it with the
+same quantity from the 300 TGLF runs. To find the dominant input, we varied one input at a
+time and compared the result with a linear fit to the TGLF runs.
+
+\textit{Results: Section~\ref{sec:res-g13}.}
+
+\subsection{Stages 4--5: Per-flux versus joint networks}
+\label{sec:meth-specialists}
+
+Stage 4 built the first-discharge database described in Section~\ref{sec:data}. Stage 5 combines both teams' first-discharge databases. After removing 53 runs with negative
+heat flux, 7,331 runs remain, split 70/15/15 with stratification
+by radius: 5,131 training, 1,100 validation, and 1,100 test cases. The six inputs are the
+five varied quantities and $r/a$ (Table~\ref{tab:inputs}).
+
+We compared two designs that take the same six inputs: a \emph{joint} network with three
+outputs, one per flux, and three \emph{per-flux} networks, each with one output. A fair
+comparison needs the same search effort for both, so the same three-step search ran for each
+design:
+\begin{enumerate}
+  \item \textbf{Controls:} the generic surrogate's joint design (Stage 2; 64--64--8 hidden units) and three
+        copies of it, each trained on one flux.
+  \item \textbf{Screening:} change one setting at a time relative to the matching control
+        (width, depth, bottleneck width, activations, and the transform of each input and
+        target), 114 configurations in all.
+  \item \textbf{Combination:} combine the best change in each of four groups (structure,
+        activation, input transform, target transform) in all 16 ways, retrain the finalists
+        with three fresh groups of five networks and 600 main epochs, and choose by the mean
+        validation score across those repeats.
+\end{enumerate}
+Three joint models appear in the results: the \emph{joint baseline}, the Stage 2 design the
+search started from; the \emph{tuned joint network}, the best joint design the search found;
+and the \emph{capacity control}, a joint network with about as many parameters as the three
+specialists together. The search trained 194 five-network ensembles, 970 networks in total.
+Appendix~\ref{app:stage5} reports four further extensions of the specialists that were not
+adopted.
+
+Table~\ref{tab:specialists} lists the selected per-flux specialists next to the joint baseline they started from. All three specialists dropped the logarithm of collision frequency.
+Pooling the three trained repeats of each specialist gives 15 networks per flux, which we
+compared with one validation-selected five-network repeat.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Model & Hidden layers & Activation & Target \\
+    \midrule
+    Joint baseline (all three fluxes) & 64--64--8 & GELU / ReLU & $\log_{10} Q$; $\Gamma_e$ untransformed \\
+    \midrule
+    $Q_i$ specialist & 128--128--8 & GELU & untransformed \\
+    $Q_e$ specialist & 64--64--64 & SiLU & scaled $\log(1+Q/s)$ \\
+    $\Gamma_e$ specialist & 64--64--64--8 & SiLU & Yeo--Johnson \\
+    \bottomrule
+  \end{tabular}
+  \caption{Selected per-flux specialists (Stage 5) and the joint baseline, which is the generic
+    surrogate's design from Stage 2.}
+  \label{tab:specialists}
+\end{table}
+
+\textit{Results: Section~\ref{sec:res-g45}.}
+
+\subsection{Stage 6: Data and capacity}
 \label{sec:meth-data}
 
-Team B's later release and our table give 23,694 standard shot-128913 runs after the same
-quality checks, split 70/15/15 into 16,586 training, 3,554 validation, and 3,554 test cases.
-Every case from the Stage 5 split kept its Stage 5 partition. For each flux we trained a
-fresh five-network ensemble of the Stage 5 specialist on nested, radius-stratified subsets
-of 1,000, 2,000, 4,000, 8,000, and 16,586 runs, with three independent draws below full size.
-At 1,000, 4,000, and 16,586 runs we also trained half and double the hidden width, which
-gives 81 ensembles; four-times-wide networks were added later at full size and scored on
-validation only. Width comparisons were frozen before the test set was scored.
+\paragraph{Data} Stage 6 pools every first-discharge run available after Stage 5: our team's
+database (Section~\ref{sec:data}) and a later, larger release from team B made with the same
+recipe. After the checks of Section~\ref{sec:protocol}, the pool holds 23,694 runs at TGLF's
+standard resolution (\texttt{NBASIS} 12/12). It is split 70/15/15 (Figure~\ref{fig:stage6-design}),
+and every case that was already in the Stage 5 split keeps its Stage 5 partition.
 
-We scored the 39 original-width ensembles on the test set, on 1,426 varied cases at the
+\paragraph{Training} For each flux we retrained the selected specialist
+(Table~\ref{tab:specialists}) on training subsets of increasing size and at several hidden
+widths. Figure~\ref{fig:stage6-design} shows which size-and-width combinations were trained:
+81 ensembles in all, plus four-times-wide networks added later at full size and scored on
+validation only. The subsets are nested, so each contains the smaller ones, and stratified by
+radius; below full size each was drawn three times. Width comparisons were frozen before the
+test set was scored.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{final_figures/fig_stage6_design.pdf}
+  \caption{Stage 6 design. Each filled cell is one five-network ensemble per flux, trained on
+    that many runs at that hidden width; ``3 draws'' means three independent random subsets
+    of that size. The
+    colored outlines mark the cells each question uses: (A) the learning curves on the 3,554
+    test cases and the 1,426 intermediate-radius cases, (B) the width comparison on the 3,554
+    validation cases, and (C) the comparison with TGLF at other \texttt{NBASIS} settings on
+    385 cases (Sections~\ref{sec:res-data}--\ref{sec:res-small}).}
+  \label{fig:stage6-design}
+\end{figure}
+
+\paragraph{Evaluation} We scored the 39 original-width ensembles, including the coverage of their 90\% intervals at each radius, on the test set, on 1,426 varied cases at the
 intermediate radii (team B's 1,186 and Ryan's 236 with nonnegative heat flux), and on the 385
 cases that TGLF also ran with coarser (2/4) and finer (16/16) settings of its basis-function
 count \texttt{NBASIS}; the training data use 12/12. To estimate how many more runs would
 halve the error, we fitted $\text{RMSE} \propto n^{-b}$ to the learning curves over all
 sizes and over 4,000--16,586 runs.
 
-\paragraph{Separate support diagnostic.} Joseph trained a joint ensemble on the same
-cleaned shot-128913 pool, extending the design in Appendix~\ref{app:depth}. Its three
-networks each had three 128-unit GELU layers, selected by validation error. This analysis used
-\SupportTrainCases{} training and \SupportValidationCases{} validation cases, with a
-separate 10\% interval-calibration partition and 15\% test partition. Heat targets used
-$\log(1+Q)$ and particle flux used an inverse-hyperbolic-sine transform. To measure local
-support, we took Euclidean distance to the fifth nearest training case in the six model
-inputs, with collision frequency logged and all inputs standardized on training rows.
-A case was flagged as sparse if its distance exceeded the 90th percentile of training
-fifth-neighbor distances, excluding each training case itself. Separately, an absolute
-prediction error was called large if it exceeded that flux's 90th-percentile validation
-error. These cutoffs provide a descriptive diagnostic of a frozen model, rather than a
-validated rule for acquiring new simulations.
+\paragraph{Side study} Joseph also tested whether a case's distance from the training data
+predicts how large its error will be, using a separate joint ensemble on the same pool.
+Appendix~\ref{app:support} gives the method.
 
-\subsection{Second discharge (Stage 7)}
+\textit{Results: Section~\ref{sec:res-g6}.}
+
+\subsection{Stage 7: Second discharge}
 \label{sec:meth-transfer}
 
-We scored all 81 Stage 6 ensembles and the pooled Stage 5 specialists, without refitting,
-on the 13 shot-193870 profile points and its 517 perturbed cases (Team B's runs at
-\texttt{NBASIS} 12/12 with nonnegative heat flux). We then tested whether widening the
-input ranges and adding the safety factor and magnetic shear as inputs fixes the transfer. Sweekrit generated 8,000 new TGLF runs around shot 128913 (615 or 616 per radius,
-seed 101) with the electron temperature-gradient factor widened to $[0.45, 1.4]$, the
-density-gradient factor to $[0.04, 1.4]$ (log-uniform), and the temperature-ratio factor to
-$[0.75, 1.35]$, so that shot 193870's values are reachable at every radius. The same runs
-also scale $q$ by $[0.65, 1.35]$ and the magnetic shear by $[0.5, 2.5]$. He trained
-quantile-regression ensembles (Appendix~\ref{app:quantile}) with eight inputs, the original
-six plus $q$ and $q'$, on 7,122 runs with positive heat flux, split 70/15/15, and scored them
-on the 13 shot-193870 profile points. The comparison model is the same architecture trained
-on the two team databases with six inputs.
+Stage 7 asks whether models built on the first discharge work on the second, and if not,
+what fixes them. It has two steps:
+\begin{enumerate}
+  \item \textbf{Test as is.} We scored the frozen models from Stages 5 and 6, without
+        refitting, on the second discharge: its 13 profile points and 517 perturbed cases
+        (team B's runs with five inputs varied around the measured profile; runs with negative heat
+        flux excluded).
+  \item \textbf{Test a fix.} Sweekrit generated a \emph{widened database}: 8,000 new TGLF runs
+        around the first discharge (615 or 616 per radius) with wider scaling factors, chosen
+        so that the second discharge's values are reachable at every radius, and with the
+        safety factor and magnetic shear also varied (Table~\ref{tab:widened-ranges}). He
+        trained the same quantile-regression ensemble (Appendix~\ref{app:quantile}) twice: on
+        the two team databases with the usual six inputs, and on the widened database with
+        eight, the six plus $q$ and $q'$. Both were scored on the 13 profile points.
+\end{enumerate}
+Table~\ref{tab:transfer-design} summarizes the models.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Scaling factor on the first discharge's value & Stage 4 database & Widened database \\
+    \midrule
+    Electron temperature gradient & 0.6--1.4 & 0.45--1.4 \\
+    Density gradient & 0.6--1.4 & 0.04--1.4 (log-uniform) \\
+    Temperature ratio & 0.75--1.25 & 0.75--1.35 \\
+    Safety factor $q$ & fixed & 0.65--1.35 \\
+    Magnetic shear & fixed & 0.5--2.5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{How far each input was varied around the first discharge's measured value. The
+    other inputs keep their Stage 4 ranges.}
+  \label{tab:widened-ranges}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lllc l@{}}
+    \toprule
+    Step & Model & Training data & Inputs & Scored on \\
+    \midrule
+    1 & Frozen Stage 5--6 models & Team databases & 6 & Profile and perturbed \\
+    2 & Quantile ensemble & Team databases & 6 & Profile \\
+    2 & Quantile ensemble & Widened database & 8 & Profile \\
+    \bottomrule
+  \end{tabular}
+  \caption{Stage 7 models. ``Frozen Stage 5--6 models'' are the 81 Stage 6 ensembles and the
+    pooled per-flux specialists. All are trained on the first discharge and scored on the
+    second.}
+  \label{tab:transfer-design}
+\end{table}
+
+\textit{Results: Section~\ref{sec:res-transfer}.}
 
 \subsection{CGYRO check}
 \label{sec:meth-cgyro}
 
-Each of the 43 starter cases has a nonlinear CGYRO simulation and a TGLF-SAT2 run made from
-the same inputs. We summed CGYRO's flux output over toroidal modes and both fields
-(electrostatic and magnetic) and averaged it over the second half of each run, about
-500 normalized time units ($a/c_s$). The standard error of four block means in that window
-is a median 2--3\% of the flux. Both codes report gyro-Bohm units with the same reference
-mass (deuterium, for all three isotopes), temperature, and magnetic field normalization,
-which we checked from each run's CGYRO output and TGLF input. The surrogate is the Stage 2
-five-network ensemble, trained on \texttt{scan\_db} only.
+The CGYRO check asks how the surrogate's error against TGLF compares with TGLF's own error
+against the more detailed CGYRO simulation. It uses the 43 starter cases, the only cases with
+both codes run on the same inputs, in five steps:
+\begin{enumerate}
+  \item \textbf{Pair the runs.} Each starter case has one nonlinear CGYRO simulation and one
+        TGLF-SAT2 run made from the same inputs.
+  \item \textbf{Reduce each CGYRO run to one flux.} Sum CGYRO's flux output over toroidal
+        modes and both fields (electrostatic and magnetic), then average it over the second
+        half of the run, about 500 normalized time units ($a/c_s$).
+  \item \textbf{Check the averaging uncertainty.} Split that window into four blocks; the
+        standard error of the block means is a median 2--3\% of the flux.
+  \item \textbf{Match units.} Both codes report gyro-Bohm units with the same reference mass
+        (deuterium, for all three isotopes), temperature, and magnetic-field normalization,
+        which we confirmed from each run's CGYRO output and TGLF input.
+  \item \textbf{Predict and compare.} The generic five-network ensemble (Stage 2), trained on
+        \texttt{scan\_db} only and not retrained, predicts each case. For each flux we report
+        the RMSE of three pairs (surrogate against TGLF, TGLF against CGYRO, and surrogate
+        against CGYRO) and the median ratio of TGLF to CGYRO flux.
+\end{enumerate}
+
+\textit{Results: Section~\ref{sec:res-cgyro}.}
 
 \section{Results}
 \label{sec:results}
 
-\subsection{Starter scans and the generic surrogate (Stages 1--2)}
+\subsection{Stages 1--3: Generic surrogate and its limits}
+\label{sec:res-g13}
+
+\textit{Setup: Section~\ref{sec:meth-generic}.}
+
+\subsubsection{How do the fluxes depend on the inputs? (Stage 1)}
+\label{sec:res-starter}
+
+\textbf{Nonlinearly, unevenly, and together.} The starter scans showed that the three fluxes
+respond nonlinearly and unevenly to the inputs and that the outputs move together:
+$\Gamma_e$ and $Q_e$ correlate at 0.98 across the 43 cases. Heat fluxes span about two
+orders of magnitude, which is why we model their logarithms. More flexible models did not
+reliably help on these 43 structured cases, and the model with the lowest ion-heat error
+predicted negative heat flux for two cases with positive TGLF values
+(Appendix~\ref{app:starter}). From then on we checked signs and individual failures as well
+as aggregate error.
+
+\subsubsection{Can an ensemble reproduce TGLF? (Stage 2)}
 \label{sec:res-generic}
 
-The starter scans showed that the three fluxes respond nonlinearly and unevenly to the
-inputs and that the outputs move together: $\Gamma_e$ and $Q_e$ correlate at 0.98 across
-the 43 cases. Heat fluxes span about two orders of magnitude, which is why we model their
-logarithms. On these 43 structured cases, more flexible models did not reliably help, and
-the model with the lowest ion-heat error predicted negative heat flux for two cases with
-positive TGLF values (Appendix~\ref{app:starter}). From then on we checked signs and
-individual failures as well as aggregate error.
+\textbf{Yes, within the scan's ranges.} On the 750 \texttt{scan\_db} test cases, the
+five-network ensemble reached $R^2$ of 0.96--0.98 and cut RMSE by 60--77\% relative to the
+linear model (Table~\ref{tab:scandb}). The 15-network version used in Stage 3 scored almost the same, and
+its 90\% intervals covered 90--92\% of the test cases, close to nominal
+(Table~\ref{tab:scandb-intervals}). These
+scores are not a pristine held-out estimate: the test cases had been inspected during
+earlier exploration.
 
-On \texttt{scan\_db}, the five-network ensemble reduced test RMSE by 59.6\%, 61.8\%, and
-77.2\% for $Q_i$, $Q_e$, and $\Gamma_e$ relative to the linear model (Table~\ref{tab:scandb}).
-On the 43 starter cases, which it never saw, it reached $R^2$ of 0.970, 0.997, and 0.988,
-but it got 2 of 27 temperature-gradient trend directions wrong and predicted the wrong
-particle-flux sign in two cases. The test cases had been inspected during earlier
-exploration, so these scores are not a pristine held-out estimate. The test $R^2$ in
-Table~\ref{tab:scandb} is close to the 0.958, 0.975, and 0.924 for $Q_i$, $Q_e$, and
-$\Gamma_e$ that \citet{meneghini2017} report for their TGLF network on validation data from
-about 4,000 time slices of 24 DIII-D discharges, though their 23 inputs and our 11 sample
-different domains.
+The ensemble also carried over to the 43 starter cases, which it never saw, with
+higher $R^2$ than on the test set (Table~\ref{tab:scandb}). It was not perfect there: in the starter scans that vary a
+temperature gradient, it moved the flux in the opposite direction to TGLF in 2 of 27 trends,
+and it predicted the wrong particle-flux sign in two cases.
+
+Its test $R^2$ is close to the 0.958, 0.975, and 0.924 for $Q_i$, $Q_e$, and $\Gamma_e$ that
+\citet{meneghini2017} report for their TGLF network on validation data from about 4,000 time
+slices of 24 DIII-D discharges, though their 23 inputs and our 11 cover different domains.
 
 \begin{table}[htb]
   \centering
   \small
-  \begin{tabular}{lrrrrrr}
+  \begin{tabular}{llrrrrrr}
     \toprule
-     & \multicolumn{3}{c}{RMSE (gyro-Bohm)} & \multicolumn{3}{c}{$R^2$} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Model & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+     & & \multicolumn{3}{c}{RMSE (gyro-Bohm)} & \multicolumn{3}{c}{$R^2$} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Cases & Model & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
     \midrule
-    Training mean & 76.53 & 60.20 & 20.93 & $-0.009$ & $-0.010$ & $-0.011$ \\
-    Linear & 38.43 & 29.48 & 14.43 & 0.746 & 0.758 & 0.519 \\
-    Five-network ensemble & 15.53 & 11.27 & 3.29 & 0.958 & 0.965 & 0.975 \\
+    750 test & Training mean & 76.53 & 60.20 & 20.93 & $-0.009$ & $-0.010$ & $-0.011$ \\
+     & Linear & 38.43 & 29.48 & 14.43 & 0.746 & 0.758 & 0.519 \\
+     & Five-network ensemble & 15.53 & 11.27 & 3.29 & 0.958 & 0.965 & 0.975 \\
+     & 15-network ensemble & 15.67 & 11.74 & 3.38 & -- & -- & -- \\
+    \midrule
+    43 starter & Five-network ensemble & 4.22 & 1.33 & 1.12 & 0.970 & 0.997 & 0.988 \\
     \bottomrule
   \end{tabular}
-  \caption{Generic surrogate on the 750 \texttt{scan\_db} test cases, against TGLF.}
+  \caption{Generic surrogate against TGLF on the 750 \texttt{scan\_db} test cases and on the
+    43 starter cases, which it never saw. The 15-network ensemble is the version used in
+    Stage 3; its $R^2$ was not recorded.}
   \label{tab:scandb}
 \end{table}
 
-\subsection{Limits of the generic surrogate (Stage 3)}
+\begin{table}[htb]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    15-network ensemble, 750 test cases & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    90\% interval coverage & 91.2\% & 90.1\% & 91.9\% \\
+    Mean interval width (gyro-Bohm) & 30.11 & 23.29 & 7.16 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Split conformal intervals (Section~\ref{sec:meth-intervals}) of the 15-network
+    generic ensemble on the \texttt{scan\_db} test set.}
+  \label{tab:scandb-intervals}
+\end{table}
+
+\subsubsection{Where does it fail? (Stage 3)}
 \label{sec:res-limits}
 
-The 15-network ensemble's intervals covered 91.2\%, 90.1\%, and 91.9\% of the test cases,
-close to the nominal 90\%. Outside the training ranges its error rose: RMSE exceeded the
-in-range test value in 25 of the 27 group-and-flux combinations, by up to a factor of 10.7
+\textbf{Outside its training ranges, and at a real DIII-D condition, where it was biased high.}
+Outside the training ranges its RMSE rose in 25 of the 27 group-and-flux combinations, most
 for $\Gamma_e$ when the density gradient left its range (Figure~\ref{fig:limits}a). The two
-exceptions were electron heat and particle flux at high collision frequency, where RMSE fell
-to 0.39 and 0.50 times its in-range value. Interval coverage on these groups ranged from 60\%
-to 100\%.
+exceptions were electron heat and particle flux at high collision frequency. Interval
+coverage on these groups ranged from 60\% to 100\%.
 
-On the 300 \texttt{data\_d3d} runs the ensemble followed TGLF's trends but sat above it: its
-mean prediction was 1.11, 1.12, and 2.06 times TGLF's mean for $Q_i$, $Q_e$, and $\Gamma_e$
-(Figure~\ref{fig:limits}b). Every TGLF value fell inside its interval, but the intervals
-averaged 3.9 gyro-Bohm units wide for a particle flux whose mean is 0.48, so coverage alone
-hid a biased center. These DIII-D inputs lie inside the scan's ranges but in its lowest
-quarter for the density gradient (8th percentile), magnetic shear (11th), and safety factor
-(23rd). The quantile-regression ensemble of Appendix~\ref{app:quantile} shows the same upward
-bias. This result motivated building a database around a DIII-D plasma.
+At the DIII-D test condition the ensemble followed TGLF's trends but sat above it, most for
+particle flux, where its mean prediction was 2.1 times TGLF's (Figure~\ref{fig:limits}b).
+Every TGLF value fell inside its interval, but the intervals averaged 3.9 gyro-Bohm units
+wide for a particle flux whose mean is 0.48, so coverage alone hid a biased center. These
+inputs lie inside the scan's ranges but in its lowest quarter for the density gradient (8th
+percentile), magnetic shear (11th), and safety factor (23rd). The quantile-regression
+ensemble of Appendix~\ref{app:quantile} shows the same upward bias. This result motivated
+building a database around a DIII-D plasma.
 
-The same condition shows both what a surrogate is for and where it falls short. The
-\texttt{data\_d3d} inputs carry measurement error bars of $\pm$10\%, except $\pm$20\% for
-collision frequency and $\pm$5\% for $q$. Sweekrit propagated them through the
-quantile-regression ensemble by drawing 10,000 input sets uniformly within the error bars;
-predicting all of them took 0.078\,s, or 7.8\,$\mu$s per case, where TGLF needed 300
-separate runs. We measure flux uncertainty as half the 5--95\% range of the predicted flux,
-divided by its mean. The surrogate gave $\pm$28\%, $\pm$23\%, and $\pm$41\% for $Q_i$,
-$Q_e$, and $\Gamma_e$, against $\pm$42\%, $\pm$45\%, and $\pm$80\% from the 300 TGLF runs, so
-it understated the flux uncertainty by a factor of 1.5--2. Varying one input at a time, it
-identified the same dominant input for each flux as a linear fit to the TGLF runs ($R^2$
-0.88--0.91): the ion temperature gradient for $Q_i$ ($\pm$21.5\% against $\pm$31.5\%) and
-the density gradient for $Q_e$ ($\pm$14.0\% against $\pm$32.9\%) and $\Gamma_e$
-($\pm$34.4\% against $\pm$68.0\%). A surrogate this far from its training data can rank
-which measurements matter, but it cannot size the error bar they produce.
+\subsubsection{Can it propagate measurement error bars? (Stage 3)}
+\label{sec:res-propagation}
+
+\textbf{It ranks the inputs correctly but understates the spread 1.5--2 times.} Predicting
+all 10,000 input sets took 0.078\,s, or 7.8\,$\mu$s per case, where TGLF needed 300 separate
+runs. The surrogate's flux uncertainty was 1.5--2 times smaller than TGLF's
+(Table~\ref{tab:propagation}). Varying one input at a time, it identified the same dominant
+input for each flux as the linear fit to the TGLF runs ($R^2$ 0.88--0.91). A surrogate this
+far from its training data can rank which measurements matter, but it cannot size the error
+bar they produce.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \begin{tabular}{lrrlrr}
+    \toprule
+     & \multicolumn{2}{c}{All inputs varied} & & \multicolumn{2}{c}{Dominant input only} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){5-6}
+    Flux & Surrogate & TGLF & Dominant input & Surrogate & TGLF \\
+    \midrule
+    $Q_i$ & $\pm$28\% & $\pm$42\% & Ion temperature gradient & $\pm$21.5\% & $\pm$31.5\% \\
+    $Q_e$ & $\pm$23\% & $\pm$45\% & Density gradient & $\pm$14.0\% & $\pm$32.9\% \\
+    $\Gamma_e$ & $\pm$41\% & $\pm$80\% & Density gradient & $\pm$34.4\% & $\pm$68.0\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Flux uncertainty from the measurement error bars of the DIII-D test condition: half the
+    5--95\% range divided by the mean, from 10,000 surrogate predictions and 300 TGLF runs.}
+  \label{tab:propagation}
+\end{table}
 
 \begin{figure}[tbp]
   \centering
@@ -535,50 +816,108 @@ which measurements matter, but it cannot size the error bar they produce.
     cases with one input beyond its \texttt{scan\_db} range, divided by the in-range test
     RMSE; the vertical line marks equal error. (b) Predictions against TGLF for 300 DIII-D
     runs at $r/a=0.5$ with inputs sampled within measurement error bars; the diagonal is
-    perfect agreement. Fifteen-network ensemble.}
+    perfect agreement, and the mean ratio is the mean prediction divided by TGLF's mean.
+    Fifteen-network ensemble.}
   \label{fig:limits}
 \end{figure}
 
-\subsection{DIII-D specialists (Stages 4--5)}
+\subsection{Stages 4--5: Per-flux versus joint networks}
+\label{sec:res-g45}
+
+\textit{Setup: Section~\ref{sec:meth-specialists}.}
+
+\subsubsection{Do per-flux models beat one joint model?}
 \label{sec:res-specialists}
 
-The search chose a different architecture for each flux (Section~\ref{sec:meth-specialists}).
-Averaged over three independently trained repeats, the specialists' test RMSE was 6.8\%,
-13.2\%, and 22.0\% lower than the joint baseline's for $Q_e$, $Q_i$, and $\Gamma_e$
-(Figure~\ref{fig:specialists}). Training the unchanged baseline design separately for each
-flux already gave most of that improvement: the search added only 3.9\%, 0.7\%, and 2.7\%
-beyond it. Tuning a single joint network did not close the gap; its $Q_i$ error rose and
-varied widely across repeats. The evidence for specialists over the tuned joint network is
-weak: the 95\% case-bootstrap intervals for their RMSE difference include zero for all three
-fluxes ($Q_e$: $-2.62$ to $1.46$; $Q_i$: $-1.07$ to $0.22$; $\Gamma_e$: $-0.050$ to $0.005$).
-Against the capacity control, only $\Gamma_e$'s interval excludes zero.
+\textbf{Yes, by 7--22\%, mostly from giving each flux its own network; only for $Q_e$ did
+tuning matter as much.} The search chose a different architecture for each flux
+(Table~\ref{tab:specialists}). Table~\ref{tab:perflux-gain} separates the two sources of
+improvement over the joint baseline: splitting the fluxes with the design unchanged, and then
+searching for a better design. Tuning the joint network did not close the gap; its $Q_i$
+error rose and varied widely across repeats (Figure~\ref{fig:specialists}). The evidence for
+specialists over the tuned joint network is still weak: the 95\% intervals for their RMSE
+difference, from resampling the test cases, include zero for all three fluxes. Against the
+capacity control, only $\Gamma_e$'s interval excludes zero.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Test RMSE against the joint baseline & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Per flux, design unchanged & $-12.6\%$ & $-3.1\%$ & $-19.9\%$ \\
+    Per flux, after the search & $-13.2\%$ & $-6.8\%$ & $-22.0\%$ \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{RMSE difference, specialists minus other model (gyro-Bohm), 95\% interval}} \\
+    \quad vs.\ tuned joint & $[-1.07,\ 0.22]$ & $[-2.62,\ 1.46]$ & $[-0.050,\ 0.005]$ \\
+    \quad vs.\ capacity control & $[-0.64,\ 0.44]$ & $[-2.51,\ 0.52]$ & $[-0.051,\ -0.004]$ \\
+    \midrule
+    Pooling, 15 vs.\ 5 networks & $-4.5\%$ & $+0.1\%$ & $-1.2\%$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Where the per-flux gain comes from, on the 1,100 first-discharge test cases. RMSE
+    changes average three independently trained repeats. The middle rows are differences in RMSE, not
+    ratios, with 95\% intervals from resampling test cases. A negative value means the
+    specialists have lower error. An interval that includes zero means the difference is not
+    reliable: that holds for all three fluxes against the tuned joint network, and for $Q_i$
+    and $Q_e$ against the capacity control. Only $\Gamma_e$ against the capacity control,
+    $[-0.051, -0.004]$, lies entirely below zero, so there the specialists are reliably
+    better.}
+  \label{tab:perflux-gain}
+\end{table}
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_specialists.pdf}
-  \caption{Test RMSE on 1,100 held-out shot-128913 cases. Dots are means over three
+  \caption{Test RMSE on 1,100 held-out first-discharge cases. Dots are means over three
     independently trained repeats and whiskers one standard deviation across them; the
     vertical line marks the joint baseline. Blue rows are the selected per-flux
     specialists and their 15-network pool.}
   \label{fig:specialists}
 \end{figure}
 
-The specialists cost more. The three five-network specialists have 182,895 parameters
-against 25,775 for the joint ensemble and took 1.12\,ms rather than 0.38\,ms for one
-prediction on our CPU. Lower aggregate error also hid a weakness: the $Q_i$ specialist,
-which models the heat flux without a logarithm, predicted negative ion heat flux for 28 of
-3,300 test predictions. Pooling all 15 networks per flux changed test RMSE by $+0.1\%$,
-$-4.5\%$, and $-1.2\%$ relative to one validation-selected five-network repeat, with 95\%
-intervals that include zero, at 2.9 times the inference time.
+The specialists cost more: seven times as many parameters and three times the inference
+time (Table~\ref{tab:cost}). Lower aggregate error also hid a weakness: the $Q_i$ specialist,
+which models heat flux without a logarithm, predicted negative ion heat flux for 28 of 3,300 test predictions. Every test case has
+positive ion heat flux, because runs with negative heat flux were removed
+(Section~\ref{sec:protocol}), so these predictions have the wrong sign: they say turbulence
+carries heat into the plasma rather than out of it. A transport simulation that used them
+would move heat toward the hotter core and could push the temperature profile the wrong
+way. Modeling $\log_{10} Q$, as the joint baseline does, rules out negative predictions. Pooling all 15 networks per flux did not reliably help: its changes in
+Table~\ref{tab:perflux-gain} have 95\% intervals that include zero, at 2.9 times the inference
+time.
 
-\subsection{How honest are the error bars? (Stage 5)}
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Model & Networks & Parameters & Time per prediction \\
+    \midrule
+    Joint ensemble & 5 & 25,775 & 0.38\,ms \\
+    Per-flux specialists & 15 & 182,895 & 1.12\,ms \\
+    \bottomrule
+  \end{tabular}
+  \caption{Size and single-case CPU inference time of the five-network joint ensemble and the
+    three five-network specialists together.}
+  \label{tab:cost}
+\end{table}
+
+\subsubsection{How honest are the error bars?}
 \label{sec:res-intervals}
 
-Table~\ref{tab:intervals} reports the pooled specialists' intervals. On validation and on
+\textbf{Near the calibration data they are accurate; between the training radii they are
+too narrow.} Table~\ref{tab:intervals} reports the pooled specialists' intervals. On
+validation and on
 the held-out test set, coverage was 90--93\%, as split conformal prediction promises for
 cases drawn like the calibration data. On the 240 sealed cases at intermediate radii it fell
-to 82--86\%. On those cases the pooled intervals were 36--57\% narrower than the joint
-baseline ensemble's, which covered 84--91\%, and the pooled RMSE was 15--25\% lower.
+to 82--86\%. On those cases they were also 36--57\% narrower than the joint baseline's, which covered
+more (Table~\ref{tab:intervals}), and the pooled RMSE was 15--25\% lower.
+Section~\ref{sec:res-radius} shows where the intervals fail, using the larger Stage 6 test
+sets.
 
 \begin{table}[tbp]
   \centering
@@ -592,74 +931,84 @@ baseline ensemble's, which covered 84--91\%, and the pooled RMSE was 15--25\% lo
     Validation, out of fold (1,100) & 90.3\% & 90.2\% & 90.1\% & 1.63 & 4.02 & 0.33 \\
     Held-out test (1,100) & 91.3\% & 90.9\% & 92.6\% & 1.62 & 3.97 & 0.34 \\
     Intermediate radii, sealed (240) & 84.6\% & 82.1\% & 85.8\% & 1.67 & 4.41 & 0.36 \\
+    \midrule
+    Joint baseline, sealed (240) & 83.8\% & 91.3\% & 88.3\% & 3.43 & 10.16 & 0.56 \\
     \bottomrule
   \end{tabular}
-  \caption{Coverage and width (gyro-Bohm units) of the pooled specialists' 90\% intervals
-    for shot 128913. The 240 intermediate-radius forecasts were frozen before TGLF was run
+  \caption{Coverage and width (gyro-Bohm units) of 90\% intervals on the first discharge: the
+    pooled specialists, and the joint baseline ensemble on the same sealed cases. The 240 intermediate-radius forecasts were frozen before TGLF was run
     on their inputs.}
   \label{tab:intervals}
 \end{table}
 
-The Stage 6 full-data ensembles, scored on many more intermediate-radius cases, show where
-the intervals fail (Figure~\ref{fig:radius}). At the training radii, coverage was 90\%
-overall but fell to 71--79\% for the heat fluxes at $r/a = 0.75$ and $0.80$. Between the
-training radii it held at most positions but fell to 39\%, 37\%, and 51\% for $Q_i$, $Q_e$, and
-$\Gamma_e$ at $r/a=0.375$, on 120 cases. Between $r/a = 0.375$ and $0.40$, TGLF's nominal
-fluxes fall by 53--68\% while each of the six model inputs changes by less than 10\%; the
-safety-factor gradient $q'$, which the model does not see, changes by 23\%. A surrogate
-trained at the two neighboring radii has no data on where that drop begins, and its members
-agree on the wrong answer. Errors relative to flux size are largest at both ends of the
-profile, $r/a=0.20$ and $r/a \ge 0.75$.
+\subsection{Stage 6: Data and capacity}
+\label{sec:res-g6}
 
-\begin{figure}[tbp]
-  \centering
-  \includegraphics[width=\linewidth]{final_figures/fig_radius.pdf}
-  \caption{Interval coverage (top) and RMSE divided by the RMS flux (bottom) by radius for
-    the full-data Stage 6 specialists. Gray: held-out cases at the 13 training radii
-    (3,554 in all). Blue: varied cases at the 12 radii between them (1,426 in all, about 120
-    per radius). The horizontal line marks the nominal 90\%.}
-  \label{fig:radius}
-\end{figure}
+\textit{Setup: Section~\ref{sec:meth-data}.}
 
-\subsection{How many runs, and how large a network? (Stage 6)}
+\subsubsection{How many runs? (A)}
 \label{sec:res-data}
 
-Error was still falling at full size on the training radii (Figure~\ref{fig:learning}). From
-8,000 to 16,586 runs, test RMSE fell 4.9\%, 13.6\%, and 14.5\% for $Q_e$, $Q_i$, and
-$\Gamma_e$, reaching 10.59, 0.919, and 0.278 gyro-Bohm units. At the intermediate radii the
-same doubling changed error by only $-2.0\%$, $-6.3\%$, and $-0.3\%$. The power-law fits put
-the cost of halving $Q_i$ test error at 17--20 times the current runs, and of halving $Q_e$
-or $\Gamma_e$ test error at more than 100 times; at the intermediate radii the exponents are
-0.07--0.11, which no feasible number of runs at the same radii would overcome. These are
-order-of-magnitude estimates from five sizes, and at full size the five worst of 3,554
-test cases hold 49--74\% of the squared error. More runs at new radii would help more than more runs at the
-same 13 radii.
+\textbf{More runs help only at the radii already sampled.} Error was still falling at full
+size on the training radii, but barely moved at the intermediate radii
+(Figure~\ref{fig:learning}a, Table~\ref{tab:doubling}). Error falls roughly as
+$n^{-b}$ with the number of runs $n$, so halving test error would take 17 to more than 100
+times the current runs (Table~\ref{tab:doubling}). At the intermediate
+radii $b$ is only 0.07--0.11, which no feasible number of runs at the same radii would
+overcome. These are order-of-magnitude estimates from five sizes.
+
+A handful of hard cases drive the average: at full size, the five worst of the 3,554 test
+cases hold 49--74\% of the squared error. More runs at new radii would help more than more
+runs at the same 13 radii.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Change in RMSE, 8,000 to 16,586 runs & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Test cases at the 13 training radii & $-13.6\%$ & $-4.9\%$ & $-14.5\%$ \\
+    Varied cases at the 12 intermediate radii & $-6.3\%$ & $-2.0\%$ & $-0.3\%$ \\
+        \midrule
+    Test RMSE at 16,586 runs (gyro-Bohm) & 0.919 & 10.59 & 0.278 \\
+    Runs needed to halve test error ($\times$ current) & 17--20 & $>100$ & $>100$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effect of doubling the first-discharge training set on the full-data specialists.}
+  \label{tab:doubling}
+\end{table}
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_learning.pdf}
-  \caption{Top: RMSE against the number of training runs for shot 128913, on logarithmic
+  \caption{(a) RMSE against the number of training runs on the first discharge, on logarithmic
     axes. Lines are means over three training draws below full size, and shading spans the
-    draws. Bottom: validation RMSE against hidden width at three training sizes. The
+    draws. (b) Validation RMSE against hidden width at three training sizes. The
     selected specialists use 64 units ($Q_e$, $\Gamma_e$) and 128 units ($Q_i$).}
   \label{fig:learning}
 \end{figure}
 
-The width test answers the capacity question. At 1,000 runs, doubling the electron-heat
-network lowered training error and raised validation error in two of three draws, the
-pattern of overfitting. At full size, $Q_e$ kept improving up to 128 units per layer and
-gained nothing measurable from 256 (validation change $-0.34$, 90\% interval $-1.05$ to
-$0.37$). $Q_i$ was flat across widths, and $\Gamma_e$ stopped improving above 64 units. About 64--128 units per layer is as
-large a network as 16,586 runs support.
+\subsubsection{How wide a network? (B)}
+\label{sec:res-width}
 
-Is that error small? Table~\ref{tab:resolution} compares the full-data surrogate with TGLF
-itself. Changing TGLF's \texttt{NBASIS} from 12/12 to 16/16 moves its fluxes by a median
-5.2--12.0\%, while the surrogate's median difference from the 12/12 result is 2.2--4.7\%.
-On these 385 cases the surrogate reproduces the 12/12 labels more closely than TGLF reproduces
-them when its resolution is raised to \texttt{NBASIS} 16/16, so further accuracy against the
-12/12 labels has limited physical meaning. This benchmark measures agreement with TGLF only.
-It is separate from TGLF's error against nonlinear CGYRO (Section~\ref{sec:res-cgyro}),
-which is the error our Quarter~2 project targets.
+\textbf{About 64--128 units per layer; wider networks gained nothing measurable.} At 1,000
+runs, doubling the electron-heat network lowered training error but raised validation error
+in two of three draws, the pattern of overfitting (Figure~\ref{fig:learning}b). At full size,
+$Q_e$ kept improving up to 128 units per layer; going to 256 changed its validation RMSE by
+$-0.34$ gyro-Bohm, with a 90\% interval of $[-1.05,\ 0.37]$, so no reliable gain. $Q_i$ was
+flat across widths, and $\Gamma_e$ stopped improving above 64 units.
+
+\subsubsection{Is the error small? (C)}
+\label{sec:res-small}
+
+\textbf{Yes: the surrogate is closer to TGLF than TGLF is to itself at a finer resolution.}
+Changing TGLF's \texttt{NBASIS} from 12/12 to 16/16 moves its fluxes by a median 5.2--12.0\%,
+while the surrogate's median difference from the 12/12 result is 2.2--4.7\%
+(Table~\ref{tab:resolution}). Further accuracy against the 12/12 labels therefore has limited
+physical meaning. This benchmark measures agreement with TGLF only. It is separate from
+TGLF's error against nonlinear CGYRO (Section~\ref{sec:res-cgyro}), which is the error our
+Quarter~2 project targets.
 
 \begin{table}[tbp]
   \centering
@@ -674,24 +1023,48 @@ which is the error our Quarter~2 project targets.
     \bottomrule
   \end{tabular}
   \caption{The surrogate's error compared with TGLF's sensitivity to its own resolution,
-    on 385 shot-128913 cases run at all three settings.}
+    on 385 first-discharge cases run at all three settings.}
   \label{tab:resolution}
 \end{table}
 
-\subsection{Sparse coverage and large prediction errors (Stage 6)}
+\subsubsection{Where do the intervals fail?}
+\label{sec:res-radius}
+
+\textbf{Between the training radii, and most at a sharp drop in flux near $r/a = 0.375$.}
+At the training radii, coverage stayed near the nominal 90\% except for the heat fluxes at the
+two outermost radii (Figure~\ref{fig:radius}a). Between them it held at most positions but
+fell as low as 37\% at $r/a = 0.375$.
+
+The cause is a change the model cannot see. From $r/a = 0.375$ to $0.40$, TGLF's fluxes drop by
+more than half while the six model inputs barely change (each by under 10\%). The
+safety-factor gradient $q'$, which is not an input, changes more (23\%). A surrogate trained
+at the two neighboring radii has no data on where that drop begins, and its members agree on
+the wrong answer, so the ensemble's spread, and with it the interval, stays narrow while the
+error is large. Errors relative to flux size are largest at both ends of the profile
+(Figure~\ref{fig:radius}b).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{final_figures/fig_radius.pdf}
+  \caption{(a) Interval coverage and (b) RMSE divided by the RMS flux by radius for
+    the full-data per-flux specialists (Stage 6). Gray: held-out cases at the 13 training radii
+    (3,554 in all). Blue: varied cases at the 12 radii between them (1,426 in all, about 120
+    per radius). The horizontal line marks the nominal 90\%.}
+  \label{fig:radius}
+\end{figure}
+
+\subsubsection{Does sparse coverage predict large errors?}
 \label{sec:res-support}
 
-The separate joint ensemble shows why a coverage flag and a measured error should be
-examined together (Figure~\ref{fig:support-error}). Of \SupportEvalCases{} varied cases at
-intermediate radii, the distance rule flagged \SupportSparseCases{} as sparse. Those cases
-had higher mean absolute error, normalized by training flux standard deviation, for every
-flux. However, the flag identified only \SupportCaughtQi\%, \SupportCaughtQe\%, and
-\SupportCaughtGe\% of the large-error cases for $Q_i$, $Q_e$, and $\Gamma_e$. The remaining
-\SupportMissedQi{} of \SupportLargeQi{}, \SupportMissedQe{} of \SupportLargeQe{}, and
-\SupportMissedGe{} of \SupportLargeGe{} large errors occurred below the sparsity cutoff.
-Conversely, \SupportSparseLowQi{}, \SupportSparseLowQe{}, and \SupportSparseLowGe{} of the
-\SupportSparseCases{} sparse cases did not exceed the corresponding large-error cutoff.
-Distance was informative about average error but did not identify most individual failures.
+\textbf{On average, yes; case by case, no.} Joseph's side study flagged a case as
+\emph{sparse} when it lay far from its nearest training cases (Appendix~\ref{app:support}).
+Of \SupportEvalCases{} varied cases at intermediate radii, \SupportSparseCases{} were flagged.
+Flagged cases had higher average error for every flux, but the flag caught only
+\SupportCaughtQi\%, \SupportCaughtQe\%, and \SupportCaughtGe\% of the large-error cases for
+$Q_i$, $Q_e$, and $\Gamma_e$ (Figure~\ref{fig:support-error}). In the figure, the upper-left
+region holds large errors the flag missed, and the lower-right holds flagged cases without
+large errors. Distance from the training data says something about average error but does
+not identify most individual failures.
 
 \begin{figure}[tbp]
   \centering
@@ -701,67 +1074,61 @@ Distance was informative about average error but did not identify most individua
     gray points are below the sparsity cutoff and blue points exceed it. The vertical
     dashed line is the training-derived distance cutoff; the horizontal dotted line is
     the per-flux validation-derived large-error cutoff. Errors are divided by each flux's
-    training standard deviation. The upper-left region contains large errors that the
-    distance rule does not flag; the lower-right contains sparse cases without large
-    errors.}
+    training standard deviation.}
   \label{fig:support-error}
 \end{figure}
 
-This distance measures proximity in the six modeled inputs, not completeness of the
-physics representation. In particular, nearby inputs can still omit geometry information
-needed between radii. A low distance therefore cannot certify accuracy, and a high distance
-alone does not establish that a prediction is poor. The observed errors use held-out TGLF
-answers; they are unavailable at a genuinely unlabeled point.
-
-\subsection{Transfer to a second discharge (Stage 7)}
+\subsection{Stage 7: Second discharge}
 \label{sec:res-transfer}
 
-None of the shot-128913 models predicted shot 193870 well (Figure~\ref{fig:transfer}). All
-81 Stage 6 ensembles had negative $R^2$ on the 13 profile points, so none followed the
-radial shape of the new profile better than its mean. On the 517 perturbed cases, the
-full-data models reached $R^2$ of 0.603 for $Q_e$ and $-0.220$ and $-0.418$ for $Q_i$ and
-$\Gamma_e$; the pooled Stage 5 specialists scored 0.601, $-0.247$, and $-0.440$. Training on
-16 times more shot-128913 runs moved $Q_e$ from 0.45 to 0.60 and left $Q_i$ and $\Gamma_e$
-negative. The worst profile errors were at $r/a=0.80$, where $q$ falls from 2.78 to 1.91
-between the shots and the triangularity changes sign. Sweekrit's quantile ensembles, a different architecture
-trained on the same two team databases, also failed on the profile, with $R^2$ of $-0.99$,
-$-1.75$, and $-1.41$.
+\textit{Setup: Section~\ref{sec:meth-transfer}.}
+
+\subsubsection{Does it transfer as is? (Step 1)}
+\label{sec:res-transfer-asis}
+
+\textbf{No: no model trained on the first discharge followed the second discharge's
+profile.} All 81 ensembles from Stage 6 had negative $R^2$ on its 13 profile points, so none
+followed the radial shape of the new profile better than its mean (Figure~\ref{fig:transfer}).
+On the 517 perturbed cases only $Q_e$ reached positive $R^2$, and training on 16 times more
+first-discharge runs did not turn $Q_i$ or $\Gamma_e$ positive. Sweekrit's quantile ensemble,
+a different architecture trained on the same data, also failed on the profile
+(Table~\ref{tab:widened}).
+
+The six model inputs cannot represent the change between discharges. Radius stands in for
+geometry within one discharge, so a model that has learned how flux varies with $r/a$ in the
+first discharge applies that geometry to the second as well. The worst profile errors were at
+$r/a = 0.80$, where the safety factor $q$ falls from 2.78 to 1.91 between the discharges and
+the triangularity, which sets the shape of the plasma cross-section, changes sign.
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{final_figures/fig_transfer.pdf}
-  \caption{$R^2$ against TGLF for the frozen shot-128913 ensembles (original width), by
+  \caption{$R^2$ against TGLF for the frozen first-discharge ensembles (original width), by
     number of training runs. Lines are means over training draws and shading spans them.
     The triangle marks a mean below the axis, with its value.}
   \label{fig:transfer}
 \end{figure}
 
-The six model inputs cannot represent this change. Radius stands in for geometry within one
-discharge, so a model that has learned how flux varies with $r/a$ in shot 128913 applies
-that geometry to shot 193870 as well. Retraining on the widened database
-(Section~\ref{sec:meth-transfer}) with $q$ and $q'$ as inputs raised the profile $R^2$ from
-negative values to 0.60, 0.69, and 0.58 (Table~\ref{tab:widened}), and none of the 13 profile points remained outside the training ranges, compared with
-nine before. The new database is harder to fit within its own range (test $R^2$ fell from
-0.94, 0.79, and 0.85 to 0.85, 0.66, and 0.81), because it spans a wider domain with two more
-inputs. Two cautions apply. The ranges were widened using shot 193870's input values, so
-this shows that covering a discharge's inputs fixes the failure, not that the model now
-generalizes to unseen discharges. And the comparison uses 13 profile points; the 517
-perturbed cases have not been scored with these models.
+\subsubsection{Does a wider database fix it? (Step 2)}
+\label{sec:res-transfer-fix}
 
-Two simpler models trained on the same data serve as baselines (Table~\ref{tab:widened}): a
-network with one hidden layer of 60 units, the width \citet{meneghini2017} used, and a linear
-quantile model. Both networks moved from negative $R^2$ on all three fluxes to positive $R^2$
-on all three; the linear model did so only for $Q_i$. Its $Q_i$ $R^2$ of 0.71 exceeds the
-ensemble's 0.60, a reminder that differences of this size between models are not reliable
-on 13 points. The robust result is the change of sign, not the ranking.
+\textbf{Yes, on the profile: retraining with wider ranges and $q$, $q'$ as inputs turned every
+$R^2$ positive.} The profile $R^2$ rose from negative values to 0.58--0.69
+(Table~\ref{tab:widened}), and none of the 13 profile points remained outside the training
+ranges, compared with nine before. The widened database is harder to fit within its own
+range, because it spans a wider domain with two more inputs (Table~\ref{tab:widening}).
 
-The intervals did not signal the failure. Before retraining, the ensemble's 90\% intervals
-covered 92\%, 100\%, and 100\% of the 13 profile points (12, 13, and 13 points) even though
-every $R^2$ was negative. After retraining, coverage was the same, while the mean interval
-width fell from 0.94, 0.40, and 1.35 to 0.75, 0.18, and 0.86 training standard deviations.
-As at the \texttt{data\_d3d} condition (Section~\ref{sec:res-limits}), coverage alone did
-not distinguish a wide interval around a wrong center from a narrow one around a good
-center.
+Two simpler models trained on the same data serve as baselines: a network with one hidden
+layer of 60 units, the width \citet{meneghini2017} used, and a linear quantile model. Both
+networks moved from negative $R^2$ on all three fluxes to positive $R^2$ on all three; the
+linear model did so only for $Q_i$. Its $Q_i$ $R^2$ of 0.71 exceeds the ensemble's 0.60, a
+reminder that differences of this size are not reliable on 13 points. The robust result is
+the change of sign, not the ranking.
+
+Two cautions limit this result. The ranges were widened using the second discharge's input
+values, so it shows that covering a discharge's inputs fixes the failure, not that the model
+now generalizes to unseen discharges. And it rests on 13 profile points; the 517 perturbed
+cases have not been scored with these models.
 
 \begin{table}[tbp]
   \centering
@@ -783,33 +1150,81 @@ center.
       & Linear & 0.71 & $-2.19$ & $-0.05$ & 0.166 & 0.205 & 0.190 \\
     \bottomrule
   \end{tabular}
-  \caption{Sweekrit's quantile ensembles and two baselines on the shot-193870 profile. The
-    ensemble has layers 64--64--8; every model averages five seeds. Normalized RMSE uses the
-    training standard deviation of the original team-database data for all rows. Median
-    predictions; log heat-flux targets.}
+  \caption{Sweekrit's quantile ensembles and two baselines on the second-discharge profile. The
+    ensemble has layers 64--64--8; every model averages five networks. Normalized RMSE uses the
+    training standard deviation of the original team-database data for all rows. Quantile
+    models are scored on their median prediction; heat fluxes are modeled as logarithms.}
   \label{tab:widened}
 \end{table}
 
-\subsection{Surrogate error compared with TGLF's error (CGYRO check)}
+\subsubsection{Do the intervals warn of the failure?}
+\label{sec:res-transfer-intervals}
+
+\textbf{No: they covered the profile points just as well when every $R^2$ was negative.}
+Before retraining, the quantile ensemble's 90\% intervals covered 12 or 13 of the 13 profile
+points for each flux; after retraining, coverage was the same while the intervals narrowed
+(Table~\ref{tab:widening}). As at the DIII-D test condition (Section~\ref{sec:res-limits}),
+coverage alone did not distinguish a wide interval around a wrong center from a narrow one
+around a good center.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+     & \multicolumn{3}{c}{Before} & \multicolumn{3}{c}{After} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+     & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Test $R^2$ on its own database & 0.94 & 0.79 & 0.85 & 0.85 & 0.66 & 0.81 \\
+    Profile points inside the 90\% interval (of 13) & 12 & 13 & 13 & 12 & 13 & 13 \\
+    Mean interval width (training SDs) & 0.94 & 0.40 & 1.35 & 0.75 & 0.18 & 0.86 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Sweekrit's quantile ensemble before (trained on the two team databases) and after
+    retraining on the widened database.
+    Profile $R^2$ for both is in Table~\ref{tab:widened}. Interval width is in units of the
+    training standard deviation of each flux.}
+  \label{tab:widening}
+\end{table}
+
+\subsection{CGYRO check}
 \label{sec:res-cgyro}
 
-On the 43 starter cases, the generic surrogate's RMSE against TGLF was 4.2, 1.3, and 1.1
-gyro-Bohm units for $Q_i$, $Q_e$, and $\Gamma_e$. TGLF's RMSE against nonlinear CGYRO was
-12.7, 10.5, and 4.2, three to eight times larger (Figure~\ref{fig:cgyro}). TGLF-SAT2 sat
-below CGYRO in most cases: the median ratio of TGLF to CGYRO flux was 0.89, 0.78, and 0.55.
-The averaging uncertainty of the CGYRO fluxes, 2--3\%, is small against these differences.
-The surrogate's RMSE against CGYRO (13.3, 10.4, 3.9) is close to TGLF's, because it
-reproduces TGLF, gaps included; its slightly lower particle-flux error comes from its
-upward bias against TGLF partly cancelling TGLF's downward bias, not from learning CGYRO.
+\textit{Setup: Section~\ref{sec:meth-cgyro}.}
 
-These gaps match what \citet{dudding2022} reported for the same CGYRO simulations. They
-found the quasilinear models, TGLF-SAT2 included, below CGYRO's ion heat flux and attributed
-the difference to the finer grids of these simulations compared with the simulations used
-to develop SAT1 and SAT2. They also showed that at density gradient $a/L_n = 3$, CGYRO's ion heat flux
-falls with isotope mass while TGLF-SAT2's rises. Both triplets at that gradient in the
-course data show this reversal: from hydrogen to tritium, CGYRO's $Q_i$ falls from 68.8 to
-41.7 and from 95.0 to 76.0, while TGLF-SAT2's rises from 35.8 to 43.0 and from 78.5 to
-122.8. The surrogate rises with TGLF, so it inherits the error.
+\subsubsection{How large is TGLF's error?}
+\label{sec:res-cgyro-size}
+
+\textbf{Larger than the surrogate's: TGLF's error against CGYRO is 3--8 times the surrogate's
+error against TGLF} (Table~\ref{tab:cgyro}, Figure~\ref{fig:cgyro}). TGLF-SAT2 sat below
+CGYRO in most cases, most of all for particle flux. The averaging uncertainty of the CGYRO
+fluxes, 2--3\%, is small against these differences. The surrogate's error against CGYRO is
+close to TGLF's, because it reproduces TGLF, gaps included; its slightly lower particle-flux
+error comes from its upward bias against TGLF partly cancelling TGLF's downward bias, not from
+learning CGYRO.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    43 starter cases & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{RMSE (gyro-Bohm)}} \\
+    \quad Surrogate against TGLF & 4.2 & 1.3 & 1.1 \\
+    \quad TGLF against nonlinear CGYRO & 12.7 & 10.5 & 4.2 \\
+    \quad Surrogate against nonlinear CGYRO & 13.3 & 10.4 & 3.9 \\
+    \midrule
+    Median TGLF / CGYRO flux (ratio) & 0.89 & 0.78 & 0.55 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Generic surrogate and TGLF-SAT2 against each other and against nonlinear CGYRO. A
+    ratio below 1 means TGLF predicts less flux than CGYRO.}
+  \label{tab:cgyro}
+\end{table}
 
 \begin{figure}[tbp]
   \centering
@@ -820,69 +1235,117 @@ course data show this reversal: from hydrogen to tritium, CGYRO's $Q_i$ falls fr
   \label{fig:cgyro}
 \end{figure}
 
+\subsubsection{Does the surrogate inherit TGLF's physics errors?}
+\label{sec:res-cgyro-isotope}
+
+\textbf{Yes: it follows TGLF's isotope trend, which runs opposite to CGYRO's.} The starter
+cases include hydrogen, deuterium, and tritium versions of the same plasma, which differ in
+ion mass. \citet{dudding2022}, using the same CGYRO simulations, found that quasilinear
+models such as TGLF-SAT2 predict less ion heat flux than CGYRO, and attributed the gap to the
+finer grids of these simulations compared with those used to build SAT1 and SAT2. They also
+showed that at density gradient $a/L_n = 3$, CGYRO's ion heat flux falls as the ion gets
+heavier while TGLF-SAT2's rises. Both hydrogen--tritium sets at that gradient in our data
+show this reversal (Table~\ref{tab:isotope}). The surrogate rises with TGLF, so it inherits
+the error.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    $Q_i$ (gyro-Bohm), hydrogen $\rightarrow$ tritium & CGYRO & TGLF-SAT2 \\
+    \midrule
+    Set 1 & 68.8 $\rightarrow$ 41.7 (falls) & 35.8 $\rightarrow$ 43.0 (rises) \\
+    Set 2 & 95.0 $\rightarrow$ 76.0 (falls) & 78.5 $\rightarrow$ 122.8 (rises) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ion heat flux from hydrogen to tritium for the two starter-case isotope sets at
+    $a/L_n = 3$. CGYRO and TGLF-SAT2 move in opposite directions.}
+  \label{tab:isotope}
+\end{table}
+
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What a TGLF surrogate needs.} Within one discharge, a modest network trained on
-a few thousand runs already reproduces TGLF to within its own numerical sensitivity. The
-binding limits are coverage, not capacity. The generic surrogate was biased at a DIII-D
-condition near the low end of its scan's ranges; the shot-128913 surrogates lost accuracy between
-their training radii, where more runs at the same radii did not help; and they failed on a
-second discharge whose geometry they never saw and could not represent. Adding the safety
-factor and shear as inputs and sampling the new discharge's ranges raised its profile $R^2$
-from negative values to 0.58--0.69. A surrogate meant for more than one plasma therefore needs geometry inputs and
-training data that span the geometries and radii it will be used at, and adding runs at
-already-covered points buys little.
+\paragraph{Coverage, not capacity, limits a surrogate} Within one discharge, a modest network
+trained on a few thousand runs already reproduces TGLF to within its own numerical
+sensitivity. The binding limits are coverage, not capacity. Each failure we found traces to a
+gap in the training data:
+\begin{itemize}
+  \item the generic surrogate was biased at a DIII-D condition near the low end of its scan's
+        ranges (Section~\ref{sec:res-limits});
+  \item the first-discharge surrogates lost accuracy between their training radii, where more
+        runs at the same radii did not help (Sections~\ref{sec:res-data}
+        and~\ref{sec:res-radius});
+  \item they failed on a second discharge whose geometry they never saw and could not
+        represent (Section~\ref{sec:res-transfer-asis}).
+\end{itemize}
+Adding the safety factor and shear as inputs and sampling the new discharge's ranges raised
+its profile $R^2$ from negative values to 0.58--0.69. A surrogate meant for more than one
+plasma therefore needs geometry inputs and training data that span the geometries and radii it
+will be used at, and adding runs at already-covered points buys little.
 
-\paragraph{How far to trust the error bars.} Split conformal intervals did what they promise
-for data like their calibration set: 90--93\% coverage on held-out shot-128913 cases. They
-promise nothing for shifted data, and they under-covered at intermediate radii and badly at
-the sharp radial transition near $r/a=0.375$, where the members agreed on the wrong answer.
-At the \texttt{data\_d3d} condition they covered every TGLF value only by being wide around a
-biased center. Coverage should be reported with width and with the center's bias, and an
-interval calibrated on one discharge does not certify predictions for another.
+\paragraph{Intervals hold only for data like their calibration set} Split conformal intervals
+did what they promise for data like their calibration set: 90--93\% coverage on held-out
+first-discharge cases. They promise nothing for shifted data, and they under-covered at
+intermediate radii and badly at the sharp radial transition near $r/a=0.375$, where the
+members agreed on the wrong answer. At the DIII-D test condition they covered every TGLF value
+only by being wide around a biased center. Coverage should be reported with width and with
+the center's bias, and an interval calibrated on one discharge does not certify predictions
+for another.
 
-\paragraph{Limits of this study.} All labels except the CGYRO check are TGLF-SAT2 outputs,
-so the results describe agreement with TGLF, not with experiment. The DIII-D work covers two
-discharges; the widened database was designed with knowledge of the second discharge's
-inputs and was scored on only 13 of its points. Team B's tables lack some TGLF settings,
-which we assumed follow the Task 4 recipe. The \texttt{scan\_db} and shot-128913 test sets
-had been seen in earlier exploration, so the sealed 240 intermediate-radius cases are the
-cleanest held-out test in this report. The CGYRO check uses 43 idealized cases near one
-reference plasma, a fixed averaging window, and no estimate of CGYRO's convergence beyond
-the block-mean spread.
+\paragraph{Limits of this study}
+\begin{itemize}
+  \item \textbf{TGLF labels.} All labels except the CGYRO check are TGLF-SAT2 outputs, so the
+        results describe agreement with TGLF, not with experiment.
+  \item \textbf{Two discharges.} The DIII-D work covers two discharges; the widened database
+        was designed with knowledge of the second discharge's inputs and was scored on only 13
+        of its points.
+  \item \textbf{Assumed settings.} Team B's tables lack some TGLF settings, which we assumed
+        follow the Stage 4 recipe.
+  \item \textbf{Reused test sets.} The \texttt{scan\_db} and first-discharge test sets had been
+        seen in earlier exploration, so the sealed 240 intermediate-radius cases are the
+        cleanest held-out test in this report.
+  \item \textbf{Narrow CGYRO check.} It uses 43 idealized cases near one reference plasma, a
+        fixed averaging window, and no estimate of CGYRO's convergence beyond the block-mean
+        spread.
+\end{itemize}
 
-\paragraph{Implications for data acquisition.} The distinction in
-Section~\ref{sec:res-support} informs the Quarter 2 contingency of training directly on
-CGYRO and selectively supplementing sparse regions with TGLF cases. That study should
-measure support relative to CGYRO training cases and prediction error on CGYRO validation
-cases, then test small, separately weighted TGLF additions and reevaluate after each batch.
-Our Quarter 1 diagnostic uses TGLF labels: it motivates evaluating coverage and error
-separately, but does not establish that TGLF supplementation improves CGYRO accuracy.
+\paragraph{Evaluate coverage and error separately when adding data}
+Section~\ref{sec:res-support} found that distance from the training data predicts average
+error but not individual failures. This informs our Quarter 2 fallback plan of training
+directly on CGYRO and adding TGLF cases where CGYRO data are sparse. That study should measure
+\emph{support}, how close a case is to the CGYRO training cases, separately from prediction
+error on CGYRO validation cases, then add TGLF cases in small batches, weighted separately from
+the CGYRO data, and reevaluate after each batch. Our Quarter 1 diagnostic uses TGLF labels: it
+motivates evaluating coverage and error separately, but does not establish that adding TGLF
+cases improves CGYRO accuracy.
 
-\paragraph{Next steps.} The CGYRO check shows where the larger error now lies. For these 43
-cases, the surrogate's error against TGLF is a fraction of TGLF's error against nonlinear
-CGYRO, so further gains in surrogate accuracy against TGLF matter less than correcting TGLF
-itself. Our Quarter 2 project will test whether a TGLF surrogate corrected with sparse,
-matched nonlinear CGYRO simulations improves agreement with held-out CGYRO cases, evaluating
-the correction against CGYRO and the base surrogate against TGLF separately.
+\paragraph{Next steps: the larger remaining error is TGLF's} The CGYRO check shows where the
+larger error now lies. For these 43 cases, the surrogate's error against TGLF is a fraction
+of TGLF's error against nonlinear CGYRO, so further gains in surrogate accuracy against TGLF
+matter less than correcting TGLF itself. Our Quarter 2 project will test whether a TGLF
+surrogate corrected with a small number of CGYRO simulations, run on the same inputs as TGLF,
+improves agreement with held-out CGYRO cases, evaluating the correction against CGYRO and the
+base surrogate against TGLF separately.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Within one DIII-D discharge, neural network ensembles reproduce TGLF at \texttt{NBASIS} 12/12
-more closely than TGLF reproduces itself when its resolution is raised to 16/16. Their failures follow the gaps in their training
-data: a DIII-D condition near the low end of a generic scan's ranges, radii between the
-training radii, where their calibrated intervals also under-covered, and a discharge with
-different geometry. Since the surrogate's error is now small next to TGLF's difference from nonlinear
-CGYRO, the larger remaining gain lies in correcting TGLF, which is the aim of our Quarter 2
-project.
+Within one DIII-D discharge, neural network ensembles reproduce TGLF more closely than TGLF
+reproduces itself at a finer numerical resolution. Their failures follow the gaps in their
+training data: a DIII-D condition near the low end of a generic scan's ranges, radii between
+the training radii, and a discharge with different geometry. Their calibrated intervals also
+under-covered between the training radii. Since the surrogate's error is now small next to
+TGLF's difference from nonlinear CGYRO, the larger remaining gain lies in correcting TGLF,
+which is the aim of our Quarter 2 project.
 
 \section*{Acknowledgments}
 
 We thank our mentors, Emily Belli, Jeff Candy, and Igor Sfiligoi. Ketan Mittal and Jaden
-Goelkel of team B generated 19,838 of the 23,694 shot-128913 runs used in Stage 6, 1,186 of the 1,438
-intermediate-radius cases, and the 517 varied shot-193870 cases. We ran TGLF on UC San
+Goelkel of team B generated 19,838 of the 23,694 first-discharge runs used in Stage 6, 1,186 of the 1,438
+intermediate-radius cases, and the 517 varied second-discharge cases. We ran TGLF on UC San
 Diego's DSMLP.
 
 \makereference
@@ -891,24 +1354,90 @@ Diego's DSMLP.
 \bibliographystyle{style/dsc180bibstyle}
 
 \clearpage
+\etocdepthtag.toc{appendixpart}
+% The course \makeappendix lists the appendix to depth 2; list its sub-subsections too,
+% since the main contents stops at A.1--A.5.
+\let\courseetocsettocdepth\etocsettocdepth
+\renewcommand{\etocsettocdepth}[1]{\courseetocsettocdepth{3}}
+% Typeset the appendix contents with the same style as the main contents.
+\let\courselocaltoc\localtableofcontents
+\renewcommand{\localtableofcontents}{\ReportTocStyle\courselocaltoc}
+% Keep one page sequence: stop the course \makeappendix from restarting the page counter
+% and prefixing appendix pages with A.
+\let\coursepagenumbering\pagenumbering
+\renewcommand{\pagenumbering}[1]{}
 \makeappendix
+\let\pagenumbering\coursepagenumbering
+\renewcommand*{\thepage}{\arabic{page}}
+\let\localtableofcontents\courselocaltoc
+\let\etocsettocdepth\courseetocsettocdepth
 
-\subsection{Other Avenues Explored}
+The appendix follows the order of the main text. Each item starts with the section that uses
+it, or notes that it was not carried forward. Items marked \emph{not carried forward} used
+their own splits or datasets, so their numbers should not be pooled with the main results.
+
+\subsection{Model Inputs}
+\label{app:inputs}
+
+\textit{Used in: Sections~\ref{sec:meth-generic}--\ref{sec:meth-transfer}.}
+
+Table~\ref{tab:inputs} lists the inputs of each model family in the main text. Input and
+target transforms differ between models and are given in Section~\ref{sec:methods}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \newcommand{\yes}{\textbullet}
+  \newcommand{\no}{\textcolor{black!35}{--}}
+  \newcommand{\viar}{\textcolor{black!55}{\footnotesize via $r/a$}}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+     & & Generic & DIII-D & Widened \\
+    Input & Symbol & (Stages 2--3) & (Stages 5--7) & (Stage 7) \\
+    \midrule
+    Electron temperature gradient & $a/L_{T_e}$ & \yes & \yes & \yes \\
+    Ion temperature gradient & $a/L_{T_i}$ & \yes & \yes & \yes \\
+    Density gradient (shared) & $a/L_n$ & \yes & \yes & \yes \\
+    Ion-to-electron temperature ratio & $T_i/T_e$ & \yes & \yes & \yes \\
+    Collision frequency & $\nu_{ei}$ & \yes & \yes & \yes \\
+    Normalized minor radius & $r/a$ & \yes & \yes & \yes \\
+    \midrule
+    Safety factor & $q$ & \yes & \viar & \yes \\
+    Safety-factor gradient & $q'$ & \no & \viar & \yes \\
+    Magnetic shear & $\hat{s}$ & \yes & \viar & \no \\
+    Elongation & $\kappa$ & \yes & \viar & \no \\
+    Shafranov shift & $\Delta'$ & \yes & \viar & \no \\
+    Ion mass & & \yes & \no & \no \\
+    \midrule
+    Number of inputs & & 11 & 6 & 8 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Model inputs. Generic: the \texttt{scan\_db} ensemble. DIII-D: the first-discharge
+    models of Stages 5 and 6, the support diagnostic, and the six-input Stage 7 comparison.
+    Widened: the Stage 7 quantile ensembles trained on the widened database. ``Via $r/a$'':
+    geometry is fixed at each radius of one discharge, so $r/a$ stands in for it. Magnetic
+    shear is reconstructed as $\hat{s} = q'(r/a)^2/q^2$.}
+  \label{tab:inputs}
+\end{table}
+
+% ======================================================================
+\subsection{Stages 1--3: Generic Surrogate}
 \label{app:other}
 
-These experiments informed the main line of work but did not enter it. Each used its own
-split or dataset, so their numbers should not be pooled with the main results.
-
-\subsubsection{Starter-scan models}
+\subsubsection{Starter-scan models (Stage 1)}
 \label{app:starter}
 
-On the 43 starter cases Ryan compared a training-mean baseline, linear models, additive
-splines, quadratic terms with interactions, and a random forest, holding out one letter
-group at a time so that related isotope cases stayed together (Table~\ref{tab:starter}).
-Using the logarithm of collision frequency improved every linear fit. The quadratic model
-had the lowest ion-heat error but predicted $-1.34$ and $-20.78$ for two cases with
-positive TGLF values of 4.90 and 6.49. The comparison concerns 43 structured cases and does
-not show that forests or splines are unsuitable for TGLF in general.
+\textit{Used in: Sections~\ref{sec:meth-generic} and~\ref{sec:res-starter}.}
+
+\textbf{Simple models were enough on the 43 starter cases, and the best one predicted
+negative heat flux.} Ryan compared a training-mean baseline, linear models, additive splines,
+quadratic terms with interactions, and a random forest, holding out one letter group
+(Section~\ref{sec:data}) at a time so that related isotope cases stayed together
+(Table~\ref{tab:starter}). Using the logarithm of collision frequency improved every linear
+fit. The quadratic model had the lowest ion-heat error but predicted $-1.34$ and $-20.78$ for
+two cases with positive TGLF values of 4.90 and 6.49. The comparison concerns 43 structured
+cases and does not show that forests or splines are unsuitable for TGLF in general.
 
 \begin{table}[H]
   \centering
@@ -932,27 +1461,17 @@ not show that forests or splines are unsuitable for TGLF in general.
   \label{tab:starter}
 \end{table}
 
-\subsubsection{Model families on \texttt{scan\_db}}
-\label{app:family}
-
-Before the ensemble was built, Sweekrit compared a random forest, XGBoost, and a single MLP, each
-trained on raw and log-transformed heat fluxes and tuned by the same cross-validated grid
-search, against a ridge baseline. With all 3,496 training cases, the MLP's mean validation
-normalized RMSE was 0.233 on raw targets and 0.215 on log targets, against 0.395 and 0.355
-for XGBoost and 0.510 and 0.538 for the random forest. The forest trained fastest (0.4--0.9\,s
-per fit against 11--13\,s for the MLP) but predicted slowest, about 40--88\,ms per case
-against 0.2\,ms for the MLP. On the 43 starter cases the log-target MLP reached normalized
-RMSE 0.035 and $R^2$ 0.987, while the ridge baseline and the raw-target forest scored $R^2$ of
-$-0.55$ and $-0.07$. These results led us to the network ensemble.
-
-\subsubsection{Activation search}
+\subsubsection{Activation search (Stage 2)}
 \label{app:activation}
 
-With the 11--64--64--8--3 architecture, data, scalers, seeds, and minibatch order held
-fixed, Ryan compared four activation pairs on the \texttt{scan\_db} validation set
-(Table~\ref{tab:activations}). GELU/ReLU had the lowest mean normalized RMSE, 4.3\% below
-GELU/tanh, but its electron-heat error was higher. The learning rate had been tuned for
-GELU/tanh, and the alternatives were not retuned.
+\textit{Used in: Section~\ref{sec:meth-generic}.}
+
+\textbf{GELU for the two 64-unit layers and ReLU for the 8-unit layer gave the lowest mean
+error.} With the 11--64--64--8--3 architecture, data, scalers, seeds, and minibatch order
+held fixed, Ryan compared four pairs of activation functions on the \texttt{scan\_db}
+validation set (Table~\ref{tab:activations}). GELU/ReLU was 4.3\% below GELU/tanh on mean
+normalized RMSE, though its electron-heat error was higher. The learning rate had been tuned
+for GELU/tanh, and the alternatives were not retuned.
 
 \begin{table}[H]
   \centering
@@ -969,121 +1488,287 @@ GELU/tanh, and the alternatives were not retuned.
   \end{tabular}
   \caption{Activation comparison on 750 \texttt{scan\_db} validation cases. The first
     activation applies to both 64-unit layers and the second to the 8-unit layer. $S$ is
-    the mean over fluxes of validation RMSE divided by the training standard deviation.}
+    the mean over fluxes of validation RMSE divided by the training standard deviation;
+    RMSE is in gyro-Bohm units.}
   \label{tab:activations}
 \end{table}
 
-\subsubsection{Network depth and a second interval ensemble}
+\subsubsection{Model families on \texttt{scan\_db} (Stage 2)}
+\label{app:family}
+
+\textit{Used in: Section~\ref{sec:meth-generic}.}
+
+\textbf{A neural network beat tree models on accuracy and prediction speed, which led us to
+the network ensemble.} Before the ensemble was built, Sweekrit compared a random forest,
+XGBoost, and a single MLP, each trained on raw and log-transformed heat fluxes and tuned by
+the same cross-validated grid search, against a ridge baseline, using all 3,496 training
+cases (Table~\ref{tab:family}). On the 43 starter cases the log-target MLP reached normalized
+RMSE 0.035 and $R^2$ 0.987, while the ridge baseline and the raw-target forest scored $R^2$ of
+$-0.55$ and $-0.07$.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+     & \multicolumn{2}{c}{Validation normalized RMSE} & & \\
+    \cmidrule(lr){2-3}
+    Model & Raw targets & Log targets & Time per fit & Time per prediction \\
+    \midrule
+    MLP & 0.233 & 0.215 & 11--13\,s & 0.2\,ms \\
+    XGBoost & 0.395 & 0.355 & -- & -- \\
+    Random forest & 0.510 & 0.538 & 0.4--0.9\,s & 40--88\,ms \\
+    \bottomrule
+  \end{tabular}
+  \caption{Model families on \texttt{scan\_db}. Normalized RMSE is the mean over fluxes of
+    RMSE divided by the training standard deviation. XGBoost timings were not recorded.}
+  \label{tab:family}
+\end{table}
+
+\subsubsection{Network depth and a second interval ensemble (Stages 2--3)}
 \label{app:depth}
 
-Joseph ran a separate search on the same \texttt{scan\_db} split (seed 42; 3,496 training,
-750 validation, and 750 test cases). Six GELU networks varied width, depth, and the target
-transform. A 64--64--64 network with log heat-flux targets had the lowest mean validation
-normalized RMSE, 0.204 against 0.222 for two 64-unit layers, and averaging three seeds of it
-lowered that to 0.189. On the test set this three-network ensemble reached RMSE of 17.13,
-12.70, and 3.45 gyro-Bohm units ($R^2$ 0.949, 0.955, and 0.972) for $Q_i$, $Q_e$, and
-$\Gamma_e$, behind the five-network ensemble of Table~\ref{tab:scandb}. On the 43 starter
-cases its $R^2$ was 0.949, 0.986, and 0.996, and it ordered the ion heat flux of the three
-isotopes as TGLF did in seven of eight triplets.
+\textit{Not carried forward; the depth result is the starting design of the support
+diagnostic (Appendix~\ref{app:support}).}
 
-For his interval study he trained five scikit-learn networks with two 64-unit ReLU layers
-on 3,500 cases with untransformed targets, and set each interval's half-width to a split
+\textbf{A deeper three-network ensemble fell just short of the five-network ensemble, and a
+separate interval ensemble missed the DIII-D test condition in the opposite direction.}
+Joseph ran his own search on the same \texttt{scan\_db} split (3,496 training, 750 validation,
+and 750 test cases). Six GELU networks varied width, depth, and the target transform. A
+64--64--64 network with log heat-flux targets had the lowest mean validation normalized RMSE,
+0.204 against 0.222 for two 64-unit layers, and averaging three independently trained copies
+lowered that to 0.189. On the test set this ensemble trailed the five-network ensemble of
+Table~\ref{tab:scandb} (Table~\ref{tab:depth}). On the 43 starter cases it ordered the ion
+heat flux of the three isotopes as TGLF did in seven of eight hydrogen--tritium sets.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Three-network 64--64--64 ensemble & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Test RMSE (gyro-Bohm) & 17.13 & 12.70 & 3.45 \\
+    Test $R^2$ & 0.949 & 0.955 & 0.972 \\
+    $R^2$ on 43 starter cases & 0.949 & 0.986 & 0.996 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Joseph's depth-search ensemble on \texttt{scan\_db}.}
+  \label{tab:depth}
+\end{table}
+
+For his interval study he trained five scikit-learn networks with two 64-unit ReLU layers on
+3,500 cases with untransformed targets, and set each interval's half-width to a split
 conformal multiplier times the member standard deviation plus 2\% of the training standard
 deviation. Test coverage was 89.2\%, 89.7\%, and 93.1\% for $Q_i$, $Q_e$, and $\Gamma_e$.
-On the nine out-of-range groups, mean absolute error grew 1.5 to 5.3 times while interval
-width grew 1.3 to 2.6 times, and pooled coverage fell to 81--83\%. When the ion temperature
-gradient left its range, ion heat-flux error grew 4.55 times and width 2.03 times, and the
-intervals covered 18 of 30 runs. On the 300 \texttt{data\_d3d} runs its mean predictions
-of $Q_i$, $Q_e$, and $\Gamma_e$ were 7.01, 3.16, and $-0.02$ against TGLF's 4.44, 4.12, and
-0.48. The ensemble of
-Section~\ref{sec:res-limits} overpredicted this particle flux by a factor of 2.1, so two
-ensembles trained on the same scan missed it in opposite directions.
+Outside the training ranges, error grew faster than the intervals: on the nine out-of-range
+groups, mean absolute error grew 1.5 to 5.3 times while width grew 1.3 to 2.6 times, and
+pooled coverage fell to 81--83\%; when the ion temperature gradient left its range, the
+intervals covered 18 of 30 runs. At the DIII-D test condition this ensemble predicted almost
+no particle flux, where the ensemble of Section~\ref{sec:res-limits} predicted 2.1 times too
+much (Table~\ref{tab:depth-d3d}), so two ensembles trained on the same scan missed it in
+opposite directions.
 
-\subsubsection{Quantile-regression ensembles}
-\label{app:quantile}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Mean flux at the DIII-D test condition (gyro-Bohm) & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Joseph's interval ensemble & 7.01 & 3.16 & $-0.02$ \\
+    TGLF & 4.44 & 4.12 & 0.48 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Joseph's interval ensemble against TGLF at the DIII-D test condition.}
+  \label{tab:depth-d3d}
+\end{table}
 
-Sweekrit trained ensembles whose networks output the 5th, 50th, and 95th percentiles of
-each flux, using the pinball loss $L_q(e) = \max\{qe, (q-1)e\}$ for error $e = y-\hat{y}$;
-the median is the prediction and the outer quantiles form a 90\% interval without a
-separate calibration step. Five networks of 11--64--64--8--9 units were averaged. On the
-\texttt{scan\_db} test set the medians reached $R^2$ of 0.876, 0.804, and 0.814 for $Q_i$,
-$Q_e$, and $\Gamma_e$, and the intervals covered 94.8\%, 93.9\%, and 98.0\%. Interval width
-tracked training density: for $Q_i$, average relative width fell as the number of training
-cases in a flux bin rose (Spearman $-0.97$). It did not track error outside the training
-ranges. On the nine \texttt{scan\_db\_outside} groups, normalized RMSE exceeded the in-range
-test value in 22 of 27 group-and-flux combinations, by up to a factor of 9.8 for $Q_e$ when
-the density gradient left its range, while the median relative interval width changed by
-factors of only 0.54 to 2.59; in that worst case it shrank slightly (0.93), and for
-$\Gamma_e$ in the same group it halved (0.54) while error rose 8.1-fold. Width did grow
-with distance beyond the range within most groups (Spearman up to 0.67, for $Q_e$ as $q$
-rose), but far more slowly than error. Coverage nonetheless stayed at 80--100\%, with 5 of
-27 combinations below 90\%, likely because the in-range intervals already over-covered.
-At the \texttt{data\_d3d} condition this
-ensemble also sat above TGLF (mean particle flux 1.38 against 0.48) and responded about half
-as strongly as TGLF to the density gradient. On the two shot-128913 team databases, with the
-six Stage 5 inputs and a split that keeps runs from the same base case together, its test
-$R^2$ was 0.940, 0.788, and 0.851, with 94--97\% interval coverage; these are the models in
-the first row of Table~\ref{tab:widened}.
-
-On the same split, a learning curve with one network per size (seed 42), trained on nested
-subsets of 50 to all 5,022 training runs, flattened early. Validation pinball loss fell 40\%
-from 50 to 1,081 runs and only another 4\% from 1,081 to 5,022. The one-layer network
-stopped improving after about 1,800 runs, and the linear model's loss stayed near 0.138 at
-every size, a limit of its form rather than of the data. With one draw per size this curve
-is noisy: the loss at 3,010 runs (0.0578) was higher than at 1,804 (0.0559). Stage 6
-(Section~\ref{sec:res-data}) found larger gains from more runs for the wider specialists at
-the training radii, so this flattening may reflect the smaller network as much as the data.
-
-\subsubsection{Gradient-boosted trees with bootstrap intervals}
+\subsubsection{Gradient-boosted trees with bootstrap intervals (Stages 2--3)}
 \label{app:gbdt}
 
-Aryan trained a histogram gradient-boosting regressor \citep{friedman2001,ke2017lightgbm}
-for each flux on its own 70/15/15 split of \texttt{scan\_db}, and attached intervals from a
-10-member bootstrap ensemble rescaled on validation. On its 750 test cases it reduced RMSE
-by 43.5\%, 38.6\%, and 53.6\% for $Q_i$, $Q_e$, and $\Gamma_e$ relative to ridge regression,
-with $R^2$ of 0.846, 0.829, and 0.897, and its intervals covered 89.6\%, 90.4\%, and 89.5\%.
-Outside the training ranges its error grew by up to a factor of 6.7 while its bootstrap
-spread grew far less, because trees extrapolate as constants beyond the last split; coverage
-fell to 60\% for $Q_i$ when the ion temperature gradient or the Shafranov shift left its
-range. Each model trained
-in 1--2\,s and predicted in about 12--15\,$\mu$s per case in batches.
+\textit{Not carried forward.}
 
-\subsubsection{Further Stage 5 studies}
+\textbf{Boosted trees were accurate and well calibrated in range, but could not extrapolate.}
+Aryan trained a histogram gradient-boosting regressor \citep{friedman2001,ke2017lightgbm} for
+each flux on his own 70/15/15 split of \texttt{scan\_db}, and attached intervals from a
+10-member bootstrap ensemble rescaled on validation (Table~\ref{tab:gbdt}). Outside the
+training ranges its error grew by up to a factor of 6.7 while its bootstrap spread grew far
+less, because trees extrapolate as constants beyond the last split; coverage fell to 60\% for
+$Q_i$ when the ion temperature gradient or the Shafranov shift left its range. Each model
+trained in 1--2\,s and predicted in about 12--15\,$\mu$s per case in batches.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Gradient-boosted trees, 750 test cases & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    RMSE change against ridge regression & $-43.5\%$ & $-38.6\%$ & $-53.6\%$ \\
+    $R^2$ & 0.846 & 0.829 & 0.897 \\
+    90\% interval coverage & 89.6\% & 90.4\% & 89.5\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Aryan's gradient-boosted trees on his \texttt{scan\_db} split.}
+  \label{tab:gbdt}
+\end{table}
+
+\subsubsection{Quantile-regression ensembles (Stages 3 and 7)}
+\label{app:quantile}
+
+\textit{Used in: Sections~\ref{sec:meth-generic}, \ref{sec:meth-transfer},
+\ref{sec:res-propagation}, and~\ref{sec:res-transfer}.}
+
+\textbf{Quantile networks give a 90\% interval without a calibration step, but their width
+tracked training density, not error outside the training ranges.} Sweekrit trained ensembles
+whose networks output the 5th, 50th, and 95th percentiles of each flux, using the pinball
+loss $L_q(e) = \max\{qe, (q-1)e\}$ for error $e = y-\hat{y}$. The median is the prediction and
+the outer quantiles form the interval. Five networks of 11--64--64--8--9 units were averaged.
+Table~\ref{tab:quantile} gives their in-range scores; on the first-discharge team databases,
+with the six Stage 5 inputs and a split that keeps runs from the same base case together,
+these are the models in the first row of Table~\ref{tab:widened}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+     & \multicolumn{3}{c}{Test $R^2$ (median)} & \multicolumn{3}{c}{90\% interval coverage} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Training data & $Q_i$ & $Q_e$ & $\Gamma_e$ & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    \texttt{scan\_db} & 0.876 & 0.804 & 0.814 & 94.8\% & 93.9\% & 98.0\% \\
+    First-discharge team databases & 0.940 & 0.788 & 0.851 & \multicolumn{3}{c}{94--97\%} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Quantile-regression ensembles on their in-range test sets.}
+  \label{tab:quantile}
+\end{table}
+
+Interval width tracked training density: for $Q_i$, average relative width fell as the
+number of training cases in a flux bin rose (Spearman $-0.97$). It did not track error outside
+the training ranges. On the nine \texttt{scan\_db\_outside} groups, normalized RMSE exceeded
+the in-range test value in 22 of 27 group-and-flux combinations, by up to a factor of 9.8 for
+$Q_e$ when the density gradient left its range, while the median relative width changed by
+factors of only 0.54 to 2.59. Width did grow with distance beyond the range within most
+groups (Spearman up to 0.67), but far more slowly than error. Coverage nonetheless stayed at
+80--100\%, with 5 of 27 combinations below 90\%, likely because the in-range intervals already
+over-covered. At the DIII-D test condition this ensemble also sat above TGLF (mean particle
+flux 1.38 against 0.48) and responded about half as strongly as TGLF to the density gradient.
+
+A learning curve on the team-database split flattened early. With one network per size,
+trained on nested subsets of 50 to all 5,022 training runs, validation pinball loss fell 40\%
+from 50 to 1,081 runs and only another 4\% from 1,081 to 5,022. The one-layer network stopped
+improving after about 1,800 runs, and the linear model's loss stayed near 0.138 at every
+size, a limit of its form rather than of the data. With one draw per size this curve is noisy.
+Stage 6 (Section~\ref{sec:res-data}) found larger gains from more runs for the wider
+specialists at the training radii, so this flattening may reflect the smaller network as much
+as the data.
+
+% ======================================================================
+\subsection{Stages 4--5: Further Per-Flux Studies}
 \label{app:stage5}
 
-Ryan tested four extensions of the selected specialists on the shot-128913 split, each with
-a rule for adoption declared before testing. None was carried into Stages 6 and 7.
+\textit{Not carried forward.}
+
+\textbf{None of four extensions to the per-flux specialists cleared its adoption rule.} Ryan
+tested each extension on the first-discharge split with a rule for adoption declared before
+testing. Intervals below are 95\% intervals on the change in error.
 \begin{itemize}
-  \item \emph{Regressor chains} pass one flux's prediction to the next flux's network. The
+  \item \textbf{Regressor chains} pass one flux's prediction to the next flux's network. The
         best chain (electron heat to ion heat to particle flux) lowered mean validation RMSE
         by 3.0\% and met its validation rule, and it lowered particle-flux test RMSE by 13.9\%,
-        but its 95\% interval for the balanced test gain ($-3.8\%$ to $+11.1\%$) included zero.
-  \item \emph{Probabilistic chains} pass sampled ion heat flux, rather than its mean, to the
-        particle-flux network; this lowered particle-flux RMSE by 2.6\% (interval 1.0\% to
-        4.0\%) in a post hoc sensitivity study.
-  \item \emph{Wavenumber supervision} added the high-wavenumber part of $Q_e$ as an
-        auxiliary target, following \citet{cao2026}. It raised validation RMSE by 24.6\%
-        and test RMSE from 13.14 to 13.27.
-  \item \emph{Direct weight edits} to the trained specialists did not clear the adoption
-        criteria; the best ion-heat edit raised test RMSE by 6.7\%.
+        but its interval for the balanced test gain, $[-3.8\%,\ +11.1\%]$, included zero.
+  \item \textbf{Probabilistic chains} pass sampled ion heat flux, rather than its mean, to the
+        particle-flux network. This lowered particle-flux RMSE by 2.6\%,
+        $[1.0\%,\ 4.0\%]$, in a post hoc sensitivity study.
+  \item \textbf{Wavenumber supervision} added the high-wavenumber part of $Q_e$ as an
+        auxiliary target, following \citet{cao2026}. It raised validation RMSE by 24.6\% and
+        test RMSE from 13.14 to 13.27 gyro-Bohm units.
+  \item \textbf{Direct weight edits} to the trained specialists did not clear the adoption
+        rule; the best ion-heat edit raised test RMSE by 6.7\%.
 \end{itemize}
 
+% ======================================================================
+\subsection{Stage 6: Support Diagnostic}
+\label{app:support}
+
+\textit{Used in: Sections~\ref{sec:meth-data} and~\ref{sec:res-support}.}
+
+\textbf{Distance from the training data predicts average error, not individual failures.}
+This side study asks whether a case's distance from the training data can warn that its
+prediction will be poor, before TGLF is run on it. It has five steps:
+\begin{enumerate}
+  \item \textbf{Train a model.} Joseph trained a joint ensemble on the cleaned first-discharge
+        pool, extending the design of Appendix~\ref{app:depth}: three networks, each with three
+        128-unit GELU layers, selected by validation error. Heat targets used $\log(1+Q)$ and
+        particle flux an inverse-hyperbolic-sine transform. The analysis used
+        \SupportTrainCases{} training and \SupportValidationCases{} validation cases, with
+        separate 10\% interval-calibration and 15\% test partitions.
+  \item \textbf{Measure distance.} For each case, take the Euclidean distance to the fifth
+        nearest training case in the six model inputs, with collision frequency logged and all
+        inputs standardized on training rows.
+  \item \textbf{Flag sparse cases.} A case is sparse if its distance exceeds the 90th
+        percentile of training cases' own fifth-neighbor distances.
+  \item \textbf{Flag large errors.} An absolute error is large if it exceeds that flux's
+        90th-percentile validation error.
+  \item \textbf{Compare the flags} on the \SupportEvalCases{} varied cases at intermediate
+        radii (Table~\ref{tab:support}, Figure~\ref{fig:support-error}).
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Cases (of \SupportEvalCases{}) & $Q_i$ & $Q_e$ & $\Gamma_e$ \\
+    \midrule
+    Large errors & \SupportLargeQi & \SupportLargeQe & \SupportLargeGe \\
+    \quad of which not flagged sparse & \SupportMissedQi & \SupportMissedQe & \SupportMissedGe \\
+    Sparse cases (\SupportSparseCases{}) without a large error & \SupportSparseLowQi & \SupportSparseLowQe & \SupportSparseLowGe \\
+    \bottomrule
+  \end{tabular}
+  \caption{How the sparse flag lines up with large errors. Counts are generated from Joseph's
+    saved diagnostic tables.}
+  \label{tab:support}
+\end{table}
+
+These cutoffs describe a frozen model; they are not a validated rule for acquiring new
+simulations. The distance measures proximity in the six modeled inputs, not completeness of
+the physics representation: nearby inputs can still omit geometry information needed between
+radii. A low distance therefore cannot certify accuracy, and a high distance alone does not
+establish that a prediction is poor. The observed errors also use held-out TGLF answers,
+which are unavailable at a genuinely unlabeled point.
+
+% ======================================================================
 \subsection{Reproducing the Results}
 \label{app:repro}
 
-The repository's \texttt{README.md} lists the commands for each member's work and
-\texttt{DATA.md} explains where to place the course datasets, which are not
-redistributed. Ryan's Tasks 4--7 live in \texttt{notebooks/ryan/task4} to
-\texttt{task7}; each folder has a README, the scripts, the result tables this report cites,
-and a short notebook that displays them. Joseph's support diagnostic is generated by
-\texttt{notebooks/jscalderon/task6/analyze\_support.py} from the frozen Task 6 model and
-forecasts. Its committed case table and summary regenerate Figure~\ref{fig:support-error}
-without retraining. The CGYRO check is in
-\texttt{notebooks/ryan/cgyro\_check}. Trained models (about 800\,MB) are not committed, so
-reproducing a model result means retraining: several CPU hours for Stages 5 and 6. Every
-figure in Section~\ref{sec:results} is drawn by \texttt{quarter\_1\_report/make\_figures.py} from the
-committed tables, without retraining. When the code was moved into the repository, each
-Stage 4--7 step was rerun against the original saved models and reproduced the original
-outputs exactly. Teammates' experiments are in their own folders under \texttt{notebooks/}.
+\begin{itemize}
+  \item \textbf{Commands and data.} The repository's \texttt{README.md} lists the commands for
+        each member's work, and \texttt{DATA.md} explains where to place the course datasets,
+        which are not redistributed.
+  \item \textbf{Stages 4--7.} Ryan's work is in \texttt{notebooks/ryan/task4} to
+        \texttt{task7}; each folder has a README, the scripts, the result tables this report
+        cites, and a short notebook that displays them. The CGYRO check is in
+        \texttt{notebooks/ryan/cgyro\_check}.
+  \item \textbf{Support diagnostic.} \texttt{notebooks/jscalderon/task6/analyze\_support.py}
+        generates it from the frozen Stage 6 model and forecasts; its committed case table and
+        summary regenerate Figure~\ref{fig:support-error} without retraining.
+  \item \textbf{Figures.} Every plot in Section~\ref{sec:results} is drawn by
+        \texttt{quarter\_1\_report/make\_figures.py} from the committed tables, without
+        retraining. The Stage 6 design diagram (Figure~\ref{fig:stage6-design}) is a TikZ
+        source, \texttt{quarter\_1\_report/final\_figures/fig\_stage6\_design.tex}, compiled to
+        the PDF beside it with \texttt{pdflatex}.
+  \item \textbf{Models.} Trained models (about 800\,MB) are not committed, so reproducing a
+        model result means retraining: several CPU hours for Stages 5 and 6. When the code was
+        moved into the repository, each Stage 4--7 step was rerun against the original saved
+        models and reproduced the original outputs exactly.
+\end{itemize}
+Teammates' other experiments are in their own folders under \texttt{notebooks/}.
 
 \end{document}

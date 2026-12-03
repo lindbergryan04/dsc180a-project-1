@@ -20,6 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.transforms import blended_transform_factory  # noqa: E402
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -39,8 +40,8 @@ WIDTH = 6.5  # inches, the text width of the report
 
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-    "mathtext.fontset": "dejavusans", "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
-    "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5,
+    "mathtext.fontset": "dejavusans", "font.size": 9, "axes.titlesize": 9.5, "axes.labelsize": 9,
+    "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5,
     "axes.edgecolor": AXIS, "axes.linewidth": 0.8, "axes.labelcolor": SECONDARY,
     "axes.titlecolor": INK, "axes.titleweight": "bold", "axes.titlelocation": "left",
     "xtick.color": MUTED, "ytick.color": MUTED, "xtick.labelcolor": SECONDARY, "ytick.labelcolor": SECONDARY,
@@ -65,6 +66,13 @@ def legend_row(fig, handles, y=1.0):
 def dot(color, label, marker="o", line=False):
     return Line2D([], [], color=color, marker=marker, linestyle="-" if line else "none",
                   markersize=5, markeredgecolor="white", markeredgewidth=0.6, label=label)
+
+
+def panel_letters(fig, rows):
+    """Bold a, b, ... at the left edge of the figure, level with the top of each row's axes."""
+    for letter, ax in zip("abcdefgh", rows):
+        fig.text(0.0, 1.0, letter, transform=blended_transform_factory(fig.transFigure, ax.transAxes),
+                 fontweight="bold", fontsize=11, va="bottom", color=INK)
 
 
 def read(path, **kw):
@@ -100,14 +108,14 @@ def coverage():
             ax.stairs(pct, edges, fill=True, color=color, alpha=0.12, lw=0)
             ax.stairs(pct, edges, color=color, lw=1.3)
         outside = (~team[key].between(low, high)).mean()
-        ax.set_title(title, fontsize=8)
+        ax.set_title(title)
         ax.text(0.98, 0.94, f"{100 * outside:.0f}% outside", transform=ax.transAxes, ha="right", va="top",
-                fontsize=7, color=SECONDARY)
+                fontsize=8, color=SECONDARY)
         ax.grid(axis="x", visible=False)
         ax.set_ylim(bottom=0)
     for ax in axes[:, 0]:
         ax.set_ylabel("Cases (%)")
-    legend_row(fig, [Patch(facecolor=BLUE, alpha=0.6, label=f"DIII-D #128913 database ({len(team):,})"),
+    legend_row(fig, [Patch(facecolor=BLUE, alpha=0.6, label=f"First-discharge database ({len(team):,})"),
                      Patch(facecolor=MUTED, alpha=0.6, label=f"scan_db ({len(scan):,})"),
                      Patch(facecolor="#e6e5e0", label="scan_db design range")], y=0.99)
     fig.tight_layout(h_pad=1.2)
@@ -136,8 +144,8 @@ def generic_limits():
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         ax.set_title(FLUX_LABEL[flux])
         ax.grid(axis="y", visible=False)
-        ax.set_xlabel("RMSE outside range / RMSE in range")
-    axes[0, 0].set_ylabel("Input pushed beyond its scan_db range")
+        ax.set_xlabel("RMSE ratio, outside / in range")
+    axes[0, 0].set_ylabel("Input beyond scan_db range")
     for ax, flux in zip(axes[1], FLUXES):
         truth, pred = paired[f"{flux}_true"], paired[f"{flux}_prediction"]
         low, high = min(truth.min(), pred.min()), max(truth.max(), pred.max())
@@ -148,13 +156,12 @@ def generic_limits():
         ax.set_ylim(low - pad, high + pad)
         ax.set_aspect("equal")
         ratio = pred.mean() / truth.mean()
-        ax.text(0.04, 0.95, f"mean prediction / TGLF = {ratio:.2f}", transform=ax.transAxes,
-                va="top", fontsize=7, color=SECONDARY)
+        ax.text(0.96, 0.05, f"mean ratio {ratio:.2f}", transform=ax.transAxes,
+                ha="right", va="bottom", fontsize=8, color=SECONDARY)
         ax.set_xlabel("TGLF (gyro-Bohm)")
     axes[1, 0].set_ylabel("Generic surrogate (gyro-Bohm)")
-    fig.text(0.0, 1.0, "a", fontweight="bold", fontsize=10, va="bottom")
-    fig.text(0.0, 0.47, "b", fontweight="bold", fontsize=10, va="bottom")
     fig.tight_layout(h_pad=2.2)
+    panel_letters(fig, axes[:, 0])
     save(fig, "fig_generic_limits")
 
 
@@ -163,9 +170,9 @@ def specialists():
     """Task 5: test RMSE of the shared and per-flux systems on 1,100 held-out cases."""
     summary = read(RYAN / "task5/results/system_summary.csv")
     pooled = read(RYAN / "task5/results/pooled_scores.csv")
-    rows = [("shared_reference", "Joint baseline (Task 2 design)", MUTED),
+    rows = [("shared_reference", "Joint baseline (Stage 2 design)", MUTED),
             ("separate_reference", "Baseline, one ensemble per flux", MUTED),
-            ("shared", "Tuned joint ensemble", MUTED),
+            ("shared", "Tuned joint network", MUTED),
             ("separate", "Tuned per-flux specialists", BLUE),
             ("pooled_15", "Specialists, 15 networks pooled", BLUE)]
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 1.95), sharey=True)
@@ -212,6 +219,7 @@ def intervals_by_radius():
     axes[1, 0].set_ylabel("RMSE / RMS flux")
     legend_row(fig, [dot(color, label, marker=marker, line=True) for _, label, color, marker in cohorts], y=0.995)
     fig.tight_layout(h_pad=0.8)
+    panel_letters(fig, axes[:, 0])
     save(fig, "fig_radius")
 
 
@@ -245,7 +253,7 @@ def learning_curves():
             ax.plot(part.hidden_width, part.validation_rmse, color=color, marker="o", markersize=3.5,
                     markeredgecolor="white", markeredgewidth=0.5)
             ax.annotate(f"{size / 1000:.3g}k runs", (part.hidden_width.iloc[-1], part.validation_rmse.iloc[-1]),
-                        xytext=(5, 0), textcoords="offset points", va="center", fontsize=6.5, color=SECONDARY)
+                        xytext=(5, 0), textcoords="offset points", va="center", fontsize=7.5, color=SECONDARY)
         ax.set_xscale("log", base=2)
         ax.set_xlim(22, 1400)
         ax.set_xticks([32, 64, 128, 256, 512], ["32", "64", "128", "256", "512"])
@@ -255,6 +263,7 @@ def learning_curves():
     axes[1, 0].set_ylabel("Validation RMSE")
     legend_row(fig, [dot(color, label, marker=marker, line=True) for _, label, color, marker in cohorts], y=0.995)
     fig.tight_layout(h_pad=1.0)
+    panel_letters(fig, axes[:, 0])
     save(fig, "fig_learning")
 
 
@@ -263,9 +272,9 @@ def transfer():
     """Task 7: R² of the frozen shot-128913 models on shot 193870, by training size."""
     scores = read(RYAN / "task7/results/transfer_scores.csv")
     task6 = scores.loc[scores.family.eq("Task 6") & scores.width.eq("original")]
-    cohorts = [("128913_test", "Shot 128913, held-out test", MUTED, "o"),
-               ("193870_varied", "Shot 193870, 517 perturbed cases", BLUE, "s"),
-               ("193870_profile", "Shot 193870, 13 profile points", NAVY, "^")]
+    cohorts = [("128913_test", "First discharge, held-out test", MUTED, "o"),
+               ("193870_varied", "Second discharge, 517 perturbed cases", BLUE, "s"),
+               ("193870_profile", "Second discharge, 13 profile points", NAVY, "^")]
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.1), sharey=True)
     for ax, flux in zip(axes, FLUXES):
         ax.axhline(0, color=INK, lw=0.8)
@@ -281,13 +290,13 @@ def transfer():
                 if value < floor:  # off scale: draw a marker at the floor and print the value
                     ax.scatter(size, floor, marker="v", s=28, color=color, zorder=4)
                     ax.annotate(f"{value:.1f}", (size, floor), xytext=(6, 2), textcoords="offset points",
-                                fontsize=6.5, color=SECONDARY)
+                                fontsize=7.5, color=SECONDARY)
         ax.set_xscale("log")
         ax.set_xticks([1000, 2000, 4000, 8000, 16586], ["1k", "2k", "4k", "8k", "16.6k"])
         ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_ylim(-1.35, 1.05)
         ax.set_title(FLUX_LABEL[flux])
-        ax.set_xlabel("Training runs (shot 128913)")
+        ax.set_xlabel("Training runs (first discharge)")
     axes[0].set_ylabel(r"$R^2$ against TGLF")
     legend_row(fig, [dot(color, label, marker=marker, line=True) for _, label, color, marker in cohorts], y=0.99)
     fig.tight_layout()
