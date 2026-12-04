@@ -21,7 +21,7 @@
   mon/.style={base, rounded corners=2pt, fill=oiPurple!22, draw=oiPurple!80!black},
   arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=black!80},
   lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  lane/.style={draw=black!25, fill=black!3, rounded corners=4pt, inner sep=4mm},
+  lane/.style={draw=black!25, fill=black!3, rounded corners=4pt, inner sep=2.5mm},
   lanetitle/.style={font=\small\bfseries, text=black!70, anchor=north west},
 }
 
@@ -37,7 +37,7 @@
 
 \begin{document}
 \begin{tikzpicture}
-\def\dx{3.35}
+\def\dx{2.95}
 
 % ---------------- Stage A: surrogate pretraining ----------------
 \node[store] (samp)  at (0*\dx,0) {Bulk TGLF set\\{\scriptsize from Group B}};
@@ -86,7 +86,7 @@
   \boxswatch{fill=oiSky!22, draw=oiBlue}\ processing step\gap
   \cylswatch\ dataset\gap
   \boxswatch[3pt]{fill=oiGreen!22, draw=oiGreen!80!black}\ neural-network training\gap
-  \boxswatch{fill=oiPurple!22, draw=oiPurple!80!black}\ evaluation\gap
+  \boxswatch{fill=oiPurple!22, draw=oiPurple!80!black}\ evaluation\\[3pt]
   \arrswatch{arr}\ data flow\gap
   \arrswatch{arr, line width=1.1pt}\ pretrained-surrogate outputs};
 

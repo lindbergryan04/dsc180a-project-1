@@ -44,10 +44,10 @@
 \begin{document}
 
 {\large\bfseries Quarter 2 schedule}\hfill DSC 180B, Winter 2027\\[2pt]
-\textit{Training a neural network surrogate for nonlinear CGYRO nuclear fusion simulations via existing quasilinear TGLF simulations}\\[2pt]
+\textit{Correcting Quasilinear TGLF Predictions toward Nonlinear CGYRO Simulations of Fusion Plasma Turbulence}\\[2pt]
 Sweekrit Bhatnagar, Ryan Lindberg, Joseph Calderon, Aryan Nath \hfill Mentors: Emily Belli, Jeff Candy, Igor Sfiligoi
 
-Three workstreams run in parallel: \textbf{Data} builds the matched TGLF--CGYRO table, \textbf{Models} builds the correction and the surrogate, and \textbf{Evaluation} sets the bar to beat and runs the decisions. The weeks follow the proposal's quarter plan (Table~4), with fixed hand-offs: the dataset at the end of Week~1, a review at the end of Week~2, the direction by mid-Week~4, and a single test-set scoring in Week~6. Each cell is one person's deliverable for the week, about 11 hours of work.
+Three workstreams run in parallel: \textbf{Data} builds the matched TGLF--CGYRO table, \textbf{Models} builds the correction and the surrogate, and \textbf{Evaluation} sets the bar to beat and runs the decisions. The weeks follow the proposal's quarter plan (Table~5), with fixed hand-offs: the dataset at the end of Week~1, a review at the end of Week~2, the direction by mid-Week~4, and a single test-set scoring in Week~6. Each cell is one person's deliverable for the week, about 11 hours of work.
 
 Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Models}\quad\swatch{evalC}{Evaluation}\quad\swatch{writeC}{Writing and website}
 
@@ -71,7 +71,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \cD Audit of every DIII-D case (inputs, geometry, normalization); CGYRO fluxes extracted; SAT3 duplicates removed; matched table v1 with a reason for each exclusion. &
             \cD TGLF runs on every CGYRO input deck; hand-picked spectral features, plus code that fits principal components on training data only. &
             \cM $\operatorname{arcsinh}$ and log-ratio scales and spectral-feature inputs added; each scale checked on the SAT3 cases. &
-            \cE Group IDs by discharge and scan, SAT3 groups included; after the audit, test groups and validation split locked and shared by every model.
+            \cE Group IDs by discharge and scan, SAT3 cases kept out of the test set; after the audit, test groups and validation split locked and shared by every model.
             \rowsep
             %
             Week 2 &
@@ -86,7 +86,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             Stage~1 design comparisons, with repeated seeds. &
             \cD Where TGLF departs from CGYRO, test groups excluded: error by flux, input range, and dominant instability. &
             \cM Surrogate-only variant (A3) built: $S_\phi(x)$ in place of $T(x)$, so no physics code runs. &
-            \cM Stage~1 comparisons (Table~2): shared vs.\ per-flux model, width, weight decay, and ensemble size; spectral-feature options without the learned encoder; correction scale and $F_0$. &
+            \cM Stage~1 comparisons (Table~3): shared vs.\ per-flux model, width, weight decay, and ensemble size; spectral-feature options without the learned encoder; correction scale and $F_0$. &
             \cE Validation scores for every Stage~1 run, per flux, with spread across repeated seeds; coverage of the CGYRO inputs by the training cases and by the bulk TGLF set; in-range or out-of-range labels.
             \rowsep
             %
@@ -111,7 +111,7 @@ Cell colors show the workstream:\quad\swatch{dataC}{Data}\quad\swatch{modelC}{Mo
             \cW Website updated with the main results; data pipeline rerun from a fresh clone. &
             \cM Data-need map (A8): spread vs.\ validation error; regions ranked by spread. Surrogate and ablation figures. &
             \cM Learning curve and correction figures from Joseph's Week~6 test tables; methods section draft. &
-            \cE One-time test scoring of every Table~3 variant (A1--A4, A6--A8), with group-bootstrap intervals and repeated seeds; results tables.
+            \cE One-time test scoring of every Table~4 variant (A1--A4, A6--A8), with group-bootstrap intervals and repeated seeds; results tables.
             \rowsep
             %
             Week 7 &
