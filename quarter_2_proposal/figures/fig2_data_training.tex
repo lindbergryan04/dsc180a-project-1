@@ -40,9 +40,9 @@
 \def\dx{3.35}
 
 % ---------------- Stage A: surrogate pretraining ----------------
-\node[proc]  (samp)  at (0*\dx,0) {Random input\\sampling $x$};
-\node[proc]  (tglfA) at (1*\dx,0) {TGLF runs\\{\scriptsize on DSMLP}};
-\node[store] (bulk)  at (2*\dx,0) {Large TGLF\\dataset};
+\node[store] (samp)  at (0*\dx,0) {Bulk TGLF set\\{\scriptsize from Group B}};
+\node[proc]  (tglfA) at (1*\dx,0) {Audit\\{\scriptsize ranges, geometry,}\\[-2pt]{\scriptsize TGLF settings}};
+\node[store] (bulk)  at (2*\dx,0) {Audited\\TGLF set};
 \node[model] (trS)   at (3*\dx,0) {\textbf{Train} $S_\phi$\\{\scriptsize NN ensemble}\\[-2pt]{\scriptsize 5th/50th/95th pct.}};
 \node[mon]   (evS)   at (4*\dx,0) {Evaluate on\\held-out TGLF};
 
@@ -53,10 +53,10 @@
 
 % ---------------- Stage B: sparse CGYRO correction ----------------
 \def\yB{-3.9}
-\node[store] (cg)    at (0*\dx,\yB) {Nonlinear\\CGYRO\\{\scriptsize $\sim$300 cases}};
+\node[store] (cg)    at (0*\dx,\yB) {Nonlinear\\CGYRO\\{\scriptsize 654 database +}\\[-2pt]{\scriptsize 43 SAT3 cases}};
 \node[proc]  (tglfB) at (1*\dx,\yB) {Rerun TGLF on\\same input decks\\{\scriptsize fluxes + spectra}};
 \node[store] (pairs) at (2*\dx,\yB) {Matched\\TGLF--CGYRO\\pairs};
-\node[proc]  (split) at (3*\dx,\yB) {Grouped split\\{\scriptsize train / val / test}\\{\scriptsize by discharge, scan}};
+\node[proc]  (split) at (3*\dx,\yB) {Grouped split\\{\scriptsize train / val / test}\\{\scriptsize by case group}};
 \node[model] (trR)   at (4*\dx,\yB) {\textbf{Train} $R_\theta$\\{\scriptsize target: CGYRO}\\[-2pt]{\scriptsize minus TGLF}};
 \node[mon]   (evR)   at (5*\dx,\yB) {Evaluate on\\held-out CGYRO\\{\scriptsize in- vs out-of-range}};
 
@@ -74,7 +74,7 @@
 % ---------------- Lanes ----------------
 \begin{scope}[on background layer]
   \node[lane, fit=(samp)(evS)(evR.east |- samp), inner ysep=7mm, yshift=2mm] (L1) {};
-  \node[lanetitle] at (L1.north west) {A.\ Surrogate pretraining (large TGLF set)};
+  \node[lanetitle] at (L1.north west) {A.\ Surrogate pretraining (bulk TGLF set)};
   \coordinate (bL) at ($(samp.west |- split.south)+(0,-7mm)$);
   \node[lane, fit=(cg)(evR)(bL)(samp.west |- cg.north), inner ysep=5mm, yshift=2mm] (L2) {};
   \node[lanetitle] at (L2.north west) {B.\ TGLF-informed correction (sparse CGYRO)};
