@@ -9,7 +9,8 @@ electron particle flux `Gamma_e`.
   forests) on accuracy, cost, and uncertainty, with DIII-D as a case study.
   The task specs are in `tasks/` and the report is in `quarter_1_report/`.
 - **Quarter 2 (next):** a neural-network correction that moves TGLF
-  predictions toward about 300 nonlinear CGYRO cases. See
+  predictions toward nonlinear CGYRO: 654 cases from Jeff Candy's CGYRO
+  database (several devices, not DIII-D alone) plus the 43 SAT3 cases. See
   `quarter_2_proposal/`.
 
 `README.md` covers layout and how to reproduce each person's results.

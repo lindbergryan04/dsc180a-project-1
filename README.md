@@ -13,12 +13,17 @@ predictions under our data and compute limits. We measure prediction error,
 cost, uncertainty, and behavior across plasma conditions, with DIII-D as a case
 study.
 
-**Quarter 2: Training a neural network surrogate for nonlinear CGYRO nuclear fusion simulations via existing quasilinear TGLF simulations**
+**Quarter 2: Correcting Quasilinear TGLF Predictions toward Nonlinear CGYRO Simulations of Fusion Plasma Turbulence**
 
 We train a neural-network correction that moves TGLF predictions closer to
-about 300 nonlinear CGYRO cases. It uses TGLF fluxes, TGLF spectral features,
-and a surrogate pretrained on a large TGLF dataset. See the
-[proposal](quarter_2_proposal/Q2_CGYRO_Proposal.pdf).
+nonlinear CGYRO simulations: 654 cases from Jeff Candy's CGYRO database, which
+come from several devices, plus the 43 SAT3 cases. The correction uses TGLF
+fluxes, TGLF spectral features, and a surrogate pretrained on a bulk TGLF set
+shared by Group B, another DSC 180 group. We also deliver the trained models, a
+tool that picks input points for new CGYRO runs, and a pipeline that retrains
+the correction when those runs arrive. See the
+[proposal](quarter_2_proposal/Q2_CGYRO_Proposal.pdf) and
+[schedule](quarter_2_proposal/Q2_Schedule.pdf).
 
 We chose the models, architectures, and visualizations and interpreted the
 results. AI helped implement the models and write documentation; see
