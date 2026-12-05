@@ -13,6 +13,7 @@ This document describes how AI tools were used in this project, and where they w
 | Displaying results from model runs | Yes |
 | Editing report diagrams | Yes |
 | Grammar and wording in the report | Yes |
+| Final audits | Yes |
 | Debugging code | Yes |
 | Structure (layout and headings) of documentation files such as `README.md`, `AI_USE.md`, and markdowns in Jupyter Notebooks | Yes |
 | Model ideation | **No** |
