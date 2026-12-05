@@ -11,7 +11,7 @@ We compare methods for approximating the ion heat, electron heat, and electron
 particle fluxes that TGLF predicts, and ask which modeling choices give useful
 predictions under our data and compute limits. We measure prediction error,
 cost, uncertainty, and behavior across plasma conditions, with DIII-D as a case
-study.
+study. See the [report](quarter_1_report/Q1_Final_Report.pdf).
 
 **Quarter 2: Correcting Quasilinear TGLF Predictions toward Nonlinear CGYRO Simulations of Fusion Plasma Turbulence**
 
@@ -48,8 +48,8 @@ Diego Supercomputer Center).
 | `tasks/` | Mentor instructions for Tasks 1 to 7, in Markdown. |
 | `reference_slides/` | Mentor slides and our Week 5 check-in presentation. |
 | `DATA.md` | Dataset descriptions, access, file formats, and quality checks. |
-| `REFERENCES.md` | Citations and DOI links for the background papers. |
-| `INSTRUCTIONS.md` | Quarter 1 deadlines and submission rules. |
+| `REFERENCES.md` | Every work the report and proposal cite, with links. |
+| `INSTRUCTIONS.md` | What we submit and where, and the course's Quarter 1 instructions. |
 | `AI_USE.md` | How we used AI tools. |
 | `requirements.txt` | Pinned Python dependencies. |
 | `.gitignore` | Excludes datasets, environments, credentials, and build files. |
@@ -69,6 +69,19 @@ python -m pip install -r requirements.txt
 ```
 
 ## Reproduce results
+
+The report describes the work in stages. Stage numbers match the task numbers in the
+folders below:
+
+| Report stage | Report sections | Main code |
+| --- | --- | --- |
+| Stages 1–3: generic surrogate | 4.3, 5.1 | `notebooks/ryan/task1/` to `task3/`, `notebooks/sbhatnagar/task3/` (error-bar propagation) |
+| Stages 4–5: per-flux and joint networks | 4.4, 5.2 | `notebooks/ryan/task4/`, `notebooks/ryan/task5/` |
+| Stage 6: data and capacity | 4.5, 5.3 | `notebooks/ryan/task6/`, `notebooks/jscalderon/task6/` (support diagnostic) |
+| Stage 7: second discharge | 4.6, 5.4 | `notebooks/ryan/task7/`, `notebooks/sbhatnagar/task5/` (widened database) |
+| CGYRO check | 4.7, 5.5 | `notebooks/ryan/cgyro_check/` |
+
+The report calls DIII-D shot 128913 the first discharge and shot 193870 the second.
 
 ### Ryan (`notebooks/ryan/`)
 
@@ -126,7 +139,7 @@ table, sits one level up in `notebooks/sbhatnagar/` and is shared by the tasks.
 | `task2/` | `01_scandb_prediction_training.ipynb` | Committed `data/scan_db_table.csv` and `data/sat3_table.csv` | `figures/` |
 | `task3/` | `01_ensemble_uncertainty.ipynb` | Committed `data/*_table.csv` (out-of-range, DIII-D) and Task 2's `data/scan_db_table.csv` | `figures/` |
 | `task4/` | `01_d3d_database_generation.ipynb` | TGLF on `PATH` and the Task 4 DIII-D profile, unpacked into `task4/data/original_data/` | `data/d3d_mydb_27_cases.csv`, `data/d3d_mydb_27_table.csv`, `figures/` |
-| `task5/` | `01_d3d_surrogate.ipynb` | Committed `data/` tables, plus the team A database `notebooks/ryan/task4/d3d_team_database.csv` | `figures/` |
+| `task5/` | `01_d3d_surrogate.ipynb` | Committed `data/` tables, including the widened database of 8,000 TGLF runs (`d3d_mydb_101_table.csv`), plus the team A database `notebooks/ryan/task4/d3d_team_database.csv` | `figures/` |
 
 To run a notebook, start Jupyter in its task folder (for example
 `cd notebooks/sbhatnagar/task2 && jupyter lab`) and run all cells in order.

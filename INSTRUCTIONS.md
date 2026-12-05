@@ -1,3 +1,20 @@
+# What we submit
+
+Everything below is due on Gradescope by Friday, Dec 4. One member submits each group item.
+
+| Item | Submitted by | File or link |
+| --- | --- | --- |
+| Quarter 1 report | Group | `quarter_1_report/Q1_Final_Report.pdf` |
+| Quarter 1 code | Group | Link to this repository |
+| Quarter 1 contribution statement | See Gradescope | Separate Gradescope assignment |
+| Quarter 2 proposal | Group | `quarter_2_proposal/Q2_CGYRO_Proposal.pdf` |
+| Quarter 2 schedule | Group | `quarter_2_proposal/Q2_Schedule.pdf` |
+| Quarter 2 elevator pitch | Each member | YouTube link |
+
+Full requirements: [Quarter 1](quarter_1_report/Q1_PROJECT_SPEC.md) and
+[Quarter 2 proposal](quarter_2_proposal/Q2_PROPOSAL_SPEC.md). The course's own Quarter 1
+instructions are below.
+
 # Quarter 1 Project
 
 - The checkpoint is due on during the first week of November (Friday, Nov 6th). Read [this page](https://dsc-capstone.org/2026-27/assignments/projects/q1-week5-checkin) for what to expect in this checkpoint.
