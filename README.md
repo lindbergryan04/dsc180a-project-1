@@ -284,15 +284,12 @@ subfolder, leaving only the `.tex` and the PDF at the top.
 
 ### Quarter 1 report
 
-The final report is [quarter_1_report/final_report.pdf](quarter_1_report/final_report.pdf),
-built from [quarter_1_report/final_report.tex](quarter_1_report/final_report.tex). Its data
+The final report is [quarter_1_report/Q1_Final_Report.pdf](quarter_1_report/Q1_Final_Report.pdf),
+built from [quarter_1_report/Q1_Final_Report.tex](quarter_1_report/Q1_Final_Report.tex). Its data
 figures are drawn by `python quarter_1_report/make_figures.py` from result tables committed
 under `notebooks/`, without retraining any model.
 
-The checkpoint draft is [quarter_1_report/report.pdf](quarter_1_report/report.pdf),
-built from [quarter_1_report/report.tex](quarter_1_report/report.tex). It has
-the required title, abstract, and introduction, plus methods and preliminary
-results. It needs XeLaTeX and the XCharter and Arial fonts (on Ubuntu,
+It needs XeLaTeX and the XCharter and Arial fonts (on Ubuntu,
 `sudo apt install texlive-xetex texlive-fonts-extra ttf-mscorefonts-installer`).
 Build steps are in [quarter_1_report/README.md](quarter_1_report/README.md).
 
@@ -327,9 +324,9 @@ cd quarter_2_proposal && latexmk Q2_Schedule.tex
    under `notebooks/`.
 2. Record the model settings, data splits, preprocessing, metrics, and saved
    results needed to interpret each experiment. Keep data files out of Git.
-3. Coordinate report edits with the group: edit `quarter_1_report/report.tex`,
+3. Coordinate report edits with the group: edit `quarter_1_report/Q1_Final_Report.tex`,
    add citations to `quarter_1_report/reference.bib` and figures to
-   `quarter_1_report/figures/`, then rebuild the PDF.
+   `quarter_1_report/final_figures/`, then rebuild the PDF.
 4. Commit and push your own work. The TA requires at least one push from every
    member. Review the combined report before the group submits the PDF and
    repository link to Gradescope.
