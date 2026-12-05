@@ -206,9 +206,10 @@ previous one raised.
   \item \textbf{More training data helps only where data already exist.} The training runs
         come from 13 radii, positions between the plasma's center and edge. Doubling the runs
         at those radii lowered error at those same radii, but barely changed it at new radii
-        halfway between them. The surrogate already agrees
-        with TGLF more closely than TGLF agrees with itself at a finer numerical resolution
-        (Section~\ref{sec:res-data}).
+        halfway between them. The full-data surrogate's median error against its training
+        labels (TGLF at \texttt{NBASIS} 12/12) is already smaller than the change in TGLF's own
+        fluxes when the same cases are rerun at the finer 16/16 setting
+        (Sections~\ref{sec:res-data} and~\ref{sec:res-small}).
   \item \textbf{Models built for one plasma failed on a second plasma with a different
         magnetic geometry}, doing worse than simply predicting the average ($R^2 < 0$).
         Retraining on data that covers the second plasma's inputs, with the safety factor and
@@ -262,7 +263,8 @@ explanation.
       network that predicts all three. \\
     90\% interval & An error bar scaled on validation data so that it should contain TGLF's
       answer 90\% of the time (Section~\ref{sec:meth-intervals}). \\
-    \texttt{NBASIS} & A TGLF resolution setting; our training labels use 12/12. \\
+    \texttt{NBASIS} & TGLF's resolution: the minimum/maximum number of basis functions per
+      mode. Our DIII-D labels use 12/12. \\
     Stage & One of the seven steps of the project (Figure~\ref{fig:pipeline}). \\
     \bottomrule
   \end{tabular}
@@ -387,7 +389,7 @@ trained on \texttt{scan\_db} must extrapolate for most of this plasma.
 radii, $r/a = 0.225$, $0.275, \dots, 0.775$, halfway between the training radii. Ryan generated 240 varied cases at those radii (20 per radius) and ran
 TGLF on them only after the per-flux specialists' forecasts for them (Stage 5) had been frozen. Team B's later
 release adds 1,186 varied cases at the same radii, 385 cases rerun at two other TGLF
-resolutions, and 517 varied cases and 13 profile points for DIII-D shot 193870, which we call the
+resolutions (\texttt{NBASIS} 2/4 and 16/16), and 517 varied cases and 13 profile points for DIII-D shot 193870, which we call the
 \emph{second discharge}. All eight geometry inputs differ between the two discharges at every
 radius; at
 $r/a=0.80$, for example, the safety factor $q$ falls from 2.78 to 1.91 and the
@@ -558,8 +560,8 @@ compared with one validation-selected five-network repeat.
 
 \paragraph{Data} Stage 6 pools every first-discharge run available after Stage 5: our team's
 database (Section~\ref{sec:data}) and a later, larger release from team B made with the same
-recipe. After the checks of Section~\ref{sec:protocol}, the pool holds 23,694 runs at TGLF's
-standard resolution (\texttt{NBASIS} 12/12). It is split 70/15/15 (Figure~\ref{fig:stage6-design}),
+recipe. After the checks of Section~\ref{sec:protocol}, the pool holds 23,694 runs at the
+resolution of the course-supplied inputs (\texttt{NBASIS} 12/12). It is split 70/15/15 (Figure~\ref{fig:stage6-design}),
 and every case that was already in the Stage 5 split keeps its Stage 5 partition.
 
 \paragraph{Training} For each flux we retrained the selected specialist
@@ -1002,7 +1004,8 @@ flat across widths, and $\Gamma_e$ stopped improving above 64 units.
 \subsubsection{Is the error small? (C)}
 \label{sec:res-small}
 
-\textbf{Yes: the surrogate is closer to TGLF than TGLF is to itself at a finer resolution.}
+\textbf{Yes: the full-data surrogate's error against its 12/12 labels is smaller than the change
+in TGLF's own fluxes from 12/12 to 16/16.}
 Changing TGLF's \texttt{NBASIS} from 12/12 to 16/16 moves its fluxes by a median 5.2--12.0\%,
 while the surrogate's median difference from the 12/12 result is 2.2--4.7\%
 (Table~\ref{tab:resolution}). Further accuracy against the 12/12 labels therefore has limited
@@ -1269,8 +1272,9 @@ the error.
 \label{sec:discussion}
 
 \paragraph{Coverage, not capacity, limits a surrogate} Within one discharge, a modest network
-trained on a few thousand runs already reproduces TGLF to within its own numerical
-sensitivity. The binding limits are coverage, not capacity. Each failure we found traces to a
+trained on all 16,586 training runs already has a smaller median error against TGLF at
+\texttt{NBASIS} 12/12 than the change in TGLF's own fluxes when \texttt{NBASIS} is raised to
+16/16 (Section~\ref{sec:res-small}). The binding limits are coverage, not capacity. Each failure we found traces to a
 gap in the training data:
 \begin{itemize}
   \item the generic surrogate was biased at a DIII-D condition near the low end of its scan's
@@ -1333,8 +1337,9 @@ base surrogate against TGLF separately.
 \section{Conclusion}
 \label{sec:conclusion}
 
-Within one DIII-D discharge, neural network ensembles reproduce TGLF more closely than TGLF
-reproduces itself at a finer numerical resolution. Their failures follow the gaps in their
+Within one DIII-D discharge, neural network ensembles trained on all the runs have a smaller
+median error against TGLF at \texttt{NBASIS} 12/12 than the change in TGLF's own fluxes when
+\texttt{NBASIS} is raised to 16/16. Their failures follow the gaps in their
 training data: a DIII-D condition near the low end of a generic scan's ranges, radii between
 the training radii, and a discharge with different geometry. Their calibrated intervals also
 under-covered between the training radii. Since the surrogate's error is now small next to
